@@ -9,6 +9,9 @@
 #
 # A gate pauses the run for the user's answer. The next session is given that
 # answer and told to record it with design-record.
+# An option marked `then: redo` asks the user what to change and runs its step
+# again with that note; one marked `then: stop` ends the run. Any other answer
+# moves the run on. This needs a Kiln newer than 0.1.0, which rejects the file.
 
 id: vertical-slice
 name: Godot vertical slice
@@ -46,7 +49,7 @@ steps:
       output: record the verdict, whatever it is, in docs/design/DECISIONS.md with design-record
     gate:
       question: Does the verdict describe the game you want to build?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: docs/design/DECISIONS.md }
 
   - id: scope
@@ -54,7 +57,7 @@ steps:
     skill: scope-control
     gate:
       question: Is this the MVP you want to build?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: docs/design/GAME.md }
 
   - id: loop
@@ -72,7 +75,7 @@ steps:
       output: docs/plans/prototype.md
     gate:
       question: Build the prototype from this plan?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: docs/plans/prototype.md }
 
   - id: prototype
@@ -83,7 +86,7 @@ steps:
       verify: godot-verify after every change
     gate:
       question: Play the prototype. Is the core loop worth continuing?
-      options: [Continue, Rework, Stop]
+      options: [Continue, { label: Rework, then: redo }, { label: Stop, then: stop }]
     done: { command: godot --headless --path . --quit }
     playable: true
 
