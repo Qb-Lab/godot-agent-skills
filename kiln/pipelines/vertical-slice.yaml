@@ -22,6 +22,7 @@ state:
   paths:
     - docs/design/GAME.md
     - docs/design/DECISIONS.md
+    - docs/design/MARKET.md
     - docs/design/PRODUCTION.md
     - docs/design/ART-BIBLE.md
   # Every step must leave HANDOFF.md with these headings.
@@ -31,10 +32,18 @@ steps:
   - id: market
     name: Market scan
     skill: market-scan
+    # market-scan writes no file of its own, and the next step's fresh session
+    # needs the brief: the input names where it goes.
+    inputs:
+      output: write the market brief to docs/design/MARKET.md
+    done: { file: docs/design/MARKET.md }
 
   - id: concept
     name: Concept verdict
     skill: concept-eval
+    inputs:
+      brief: docs/design/MARKET.md
+      output: record the verdict, whatever it is, in docs/design/DECISIONS.md with design-record
     gate:
       question: Does the verdict describe the game you want to build?
       options: [Yes, Revise]
@@ -51,6 +60,8 @@ steps:
   - id: loop
     name: Core loop design
     skill: loop-and-economy
+    inputs:
+      output: record the core loop and economy in docs/design/GAME.md with design-record
     done: { file: docs/design/GAME.md }
 
   - id: plan
