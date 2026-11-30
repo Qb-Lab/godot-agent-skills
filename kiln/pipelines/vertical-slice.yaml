@@ -1,0 +1,82 @@
+# Kiln pipeline: from a game idea to a playtested prototype.
+#
+# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# session that loads this whole repo as a plugin, starts with the named skill,
+# and knows the project only through the state files below. The order is this
+# pack's greenlight pipeline (see skills/using-godot-skills):
+#   market-scan -> concept-eval -> scope-control -> loop-and-economy
+#   -> write-plan -> build-loop + godot-verify -> playtest-review
+#
+# A gate pauses the run for the user's answer. The next session is given that
+# answer and told to record it with design-record.
+
+id: vertical-slice
+name: Godot vertical slice
+engine: godot
+tools: [godot]
+
+state:
+  # Inlined into every session. session-handoff owns the format.
+  entry: [HANDOFF.md]
+  # Listed for the session to read when the work needs them.
+  paths:
+    - docs/design/GAME.md
+    - docs/design/DECISIONS.md
+    - docs/design/PRODUCTION.md
+    - docs/design/ART-BIBLE.md
+  # Every step must leave HANDOFF.md with these headings.
+  handoffHeadings: [State, Next]
+
+steps:
+  - id: market
+    name: Market scan
+    skill: market-scan
+
+  - id: concept
+    name: Concept verdict
+    skill: concept-eval
+    gate:
+      question: Does the verdict describe the game you want to build?
+      options: [Yes, Revise]
+    done: { file: docs/design/DECISIONS.md }
+
+  - id: scope
+    name: MVP scope
+    skill: scope-control
+    gate:
+      question: Is this the MVP you want to build?
+      options: [Yes, Revise]
+    done: { file: docs/design/GAME.md }
+
+  - id: loop
+    name: Core loop design
+    skill: loop-and-economy
+    done: { file: docs/design/GAME.md }
+
+  - id: plan
+    name: Prototype plan
+    skill: write-plan
+    inputs:
+      feature: the smallest prototype that tests the core loop, on blockouts
+      output: docs/plans/prototype.md
+    gate:
+      question: Build the prototype from this plan?
+      options: [Yes, Revise]
+    done: { file: docs/plans/prototype.md }
+
+  - id: prototype
+    name: Build the prototype
+    skill: build-loop
+    inputs:
+      plan: docs/plans/prototype.md
+      verify: godot-verify after every change
+    gate:
+      question: Play the prototype. Is the core loop worth continuing?
+      options: [Continue, Rework, Stop]
+    done: { command: godot --headless --path . --quit }
+    playable: true
+
+  - id: playtest
+    name: Playtest review
+    skill: playtest-review
+    done: { file: docs/design/DECISIONS.md }
