@@ -55,13 +55,14 @@ they exit silently rather than blocking work.
 | `grill-me` | Stress-test a design, then decide it — pickable options with a recommendation |
 | `build-loop` | One change per verification cycle, so failures stay attributable |
 | `session-handoff` | Compact state snapshot for resuming later |
-| `scope-control` | The producer who says no — MVP triage, prototype-first, the infrastructure trap |
+| `scope-control` | The producer who says no — MVP triage, prototype-first, the complete MVP, the infrastructure trap |
 | `design-record` | Durable vision, pillars, and decision log, so rejected ideas stay rejected |
 
 ### Design — game design judgment
 
 | Skill | Purpose |
 |---|---|
+| `game-interview` | A described 2D game to a buildable design: asks only what the description left open, one question at a time with a recommended answer, then writes `GAME.md` |
 | `game-feel-review` | Input buffering, coyote time, hitstop, camera, response curves |
 | `loop-and-economy` | Core loop, sources/sinks, progression pacing, dominant strategies |
 | `streamability` | Clip potential, unscripted stories, and whether multiplayer earns its cost |

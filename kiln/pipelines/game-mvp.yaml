@@ -1,0 +1,59 @@
+# Kiln pipeline: from a described 2D game to a playable MVP.
+#
+# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# session that loads this whole repo as a plugin, starts with the named skill,
+# and knows the project only through the state files below.
+#
+# This file is being built up phase by phase (Kiln's docs/plans/kiln-v3.md).
+# So far it has the first two steps: the interview, which asks the user what
+# the description left open, and the scope gate, which proposes the smallest
+# complete game. The look, the plan and the build come after them.
+#
+# It needs a Kiln that knows `asks:` (a step whose session may ask the user
+# questions through the `ask_user` tool). An older Kiln refuses the file.
+#
+# The market scan and the concept verdict are not here on purpose: they answer
+# "should this be built", and this pipeline is asked to build. `vertical-slice`
+# keeps them.
+
+id: game-mvp
+name: Godot game MVP
+engine: godot
+tools: [godot]
+
+state:
+  # Inlined into every session. session-handoff owns the format.
+  entry: [HANDOFF.md]
+  # Listed for the session to read when the work needs them.
+  paths:
+    - docs/design/GAME.md
+    - docs/design/DECISIONS.md
+    - docs/design/PRODUCTION.md
+    - docs/design/ART-BIBLE.md
+  # Every step must leave HANDOFF.md with these headings.
+  handoffHeadings: [State, Next]
+
+steps:
+  - id: interview
+    name: Interview
+    skill: game-interview
+    # The session asks through ask_user, one question at a time, and only what
+    # the brief left open. The answers must end up in the file below: the next
+    # step's fresh session knows nothing else of them.
+    asks: true
+    inputs:
+      output: write the game as agreed to docs/design/GAME.md with design-record
+    done: { file: docs/design/GAME.md }
+
+  - id: scope
+    name: MVP scope
+    skill: scope-control
+    inputs:
+      game: docs/design/GAME.md
+      propose: the smallest complete game (the "complete MVP" rule of scope-control), not a prototype and not a part of a game
+      output: write "In" and "Cut, and why" under "Current MVP scope" in docs/design/GAME.md with design-record
+      reply: end with the two lists in your reply, so that the user can answer the gate from the chat
+    gate:
+      question: Is this the game to build?
+      options: [Yes, { label: Revise, then: redo }]
+    done: { file: docs/design/GAME.md }

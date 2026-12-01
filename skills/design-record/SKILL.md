@@ -38,13 +38,19 @@ from each).
 The mechanics that are in, one line each, with status: verified fun / prototyped / designed.
 
 ## Current MVP scope
-The must-have list from scope-control. Anything not on it is not in the MVP.
+The must-have list from scope-control. Anything not on it is not in the MVP. When
+scope-control proposed a complete first version, it is two lists here: "In", and "Cut, and
+why".
 
 ## Rejected ideas
 - <idea> — <why> — revisit if: <condition>. (This section is why the file exists.)
 
 ## Known risks
 Technical, market, and design risks currently accepted, one line each.
+
+## The game, as agreed
+Only when game-interview ran: camera, controls, verbs, enemies and hazards, win and lose,
+levels, progression, mood, music, one line each, with where each answer came from.
 
 ## Art direction / audio direction
 Current intent and references — and which calls are reserved for a human specialist. Once
