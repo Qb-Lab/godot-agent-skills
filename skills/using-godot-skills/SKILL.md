@@ -51,6 +51,7 @@ by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
 | A decision made / overridden / rejected, "didn't we decide this already" | `design-record` |
 | How the game should look; art style, 2D/3D, camera, characters, monsters, environments, props, animation, shaders, VFX, UI direction; "design the first monster"; "what assets do we need"; "continue with the game design" | `art-direction` — the design-side `grill-me`; writes the Art Bible, production plan, and asset specs |
 | "Build it", "build phase N", "make the X", a variant, a cheaper version, any asset or placeholder to produce | `asset-builder` — reads the registry and Art Bible first; blockout before beauty |
+| Terrain, hills, a landscape, a forest, scattered trees or rocks, an outdoor level, a sky, a sun, fog, a time of day | `godot-world` � one script per world, built headless, with a screenshot to approve; blockout scenery only |
 | "Review / check / approve this asset", something "looks off" or "out of scale", before marking an asset done | `asset-review` — the separated judge; the only thing that sets VALIDATED |
 | A Steam store page, store copy, short or long description, tags, store localization, release-date presentation, wishlists, Coming Soon, announcing the game | `steam-store-page` — funnel order, and every claim labelled OFFICIAL / BEST PRACTICE / EXPERIMENT |
 | "Make the capsule", "cut the trailer", "take the store screenshots", a store GIF, "this capsule looks AI-generated" | `steam-store-assets` — candidates, then the thumbnail ladder; Godot staging for captures |
