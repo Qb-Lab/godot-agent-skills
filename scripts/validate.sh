@@ -4,6 +4,8 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Python under whatever name this machine has it (python3 is a stub on Windows).
+PY="$ROOT/hooks/py.sh"
 fail=0
 names=""
 
@@ -47,7 +49,7 @@ while IFS= read -r sc; do
   [ -x "$sc" ] || { echo "FAIL $rel: not executable (chmod +x)"; fail=1; }
   case "$sc" in
     *.sh) bash -n "$sc" 2>/dev/null || { echo "FAIL $rel: bash syntax error"; fail=1; };;
-    *.py) python3 -c 'import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)' "$sc" >/dev/null 2>&1 \
+    *.py) "$PY" -c 'import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)' "$sc" >/dev/null 2>&1 \
             || { echo "FAIL $rel: python syntax error"; fail=1; };;
   esac
 done < <(find "$ROOT/skills" -path '*/scripts/*' -type f \( -name '*.sh' -o -name '*.py' \) | sort)
@@ -63,20 +65,21 @@ done < <(grep -oH '\.\./[a-z0-9-]*/scripts/[A-Za-z0-9_.-]*' "$ROOT"/skills/*/SKI
 # --- control layer -----------------------------------------------------------------
 HOOKS="$ROOT/hooks/hooks.json"
 if [ -f "$HOOKS" ]; then
-  if ! python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$HOOKS" 2>/dev/null; then
+  if ! "$PY" -c 'import json,sys; json.load(open(sys.argv[1]))' "$HOOKS" 2>/dev/null; then
     echo "FAIL hooks/hooks.json: not valid JSON"; fail=1
   else
     while IFS= read -r cmd; do
+      cmd="${cmd%$'\r'}"   # Python on Windows ends its lines with CR LF
       p="${cmd/\$\{CLAUDE_PLUGIN_ROOT\}/$ROOT}"
       rel="${p#"$ROOT"/}"
       [ -f "$p" ] || { echo "FAIL hooks.json: command not found: $rel"; fail=1; continue; }
       [ -x "$p" ] || { echo "FAIL $rel: not executable (chmod +x)"; fail=1; }
       case "$p" in
         *.sh) bash -n "$p" 2>/dev/null || { echo "FAIL $rel: bash syntax error"; fail=1; };;
-        *.py) python3 -c 'import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)' "$p" >/dev/null 2>&1 \
+        *.py) "$PY" -c 'import py_compile,sys; py_compile.compile(sys.argv[1], doraise=True)' "$p" >/dev/null 2>&1 \
                 || { echo "FAIL $rel: python syntax error"; fail=1; };;
       esac
-    done < <(python3 - "$HOOKS" <<'PY'
+    done < <("$PY" - "$HOOKS" <<'PY'
 import json, sys
 for groups in json.load(open(sys.argv[1]))["hooks"].values():
     for g in groups:

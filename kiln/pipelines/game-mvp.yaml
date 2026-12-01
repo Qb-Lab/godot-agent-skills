@@ -5,12 +5,17 @@
 # and knows the project only through the state files below.
 #
 # This file is being built up phase by phase (Kiln's docs/plans/kiln-v3.md).
-# So far it has the first two steps: the interview, which asks the user what
-# the description left open, and the scope gate, which proposes the smallest
-# complete game. The look, the plan and the build come after them.
+# So far it has four steps: the interview, which asks the user what the
+# description left open; the scope gate, which proposes the smallest complete
+# game; the plan, which cuts that game into work items; and the build, which
+# builds them one at a time, each judged by a reviewer that did not build it.
+# The game is built on placeholder shapes: the look, the art and the sound
+# come with the generators.
 #
 # It needs a Kiln that knows `asks:` (a step whose session may ask the user
-# questions through the `ask_user` tool). An older Kiln refuses the file.
+# questions through the `ask_user` tool), `work:` (a step that is a list of
+# items planned during the run) and `review:` with a kind's `capture:` and
+# `shows:` (every item reviewed, with pictures). An older Kiln refuses the file.
 #
 # The market scan and the concept verdict are not here on purpose: they answer
 # "should this be built", and this pipeline is asked to build. `vertical-slice`
@@ -57,3 +62,46 @@ steps:
       question: Is this the game to build?
       options: [Yes, { label: Revise, then: redo }]
     done: { file: docs/design/GAME.md }
+
+  - id: plan
+    name: Plan the build
+    skill: game-director
+    # One session sees the whole game and builds none of it. It also copies
+    # Kiln's two checking scripts into the project's tools/ folder: the items
+    # below are checked and photographed with them.
+    inputs:
+      game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
+      kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable)
+      art: none yet. Plan the whole game on placeholder shapes, one colour per role
+      output: write the items to .kiln/work/items.json and check them with check_items.gd
+    done: { file: .kiln/work/items.json }
+
+  - id: build
+    name: Build the game
+    work:
+      items: .kiln/work/items.json
+      # A "Change something" answer at the gate runs the plan step again with
+      # the user's note: it adds items for the change, and only those are built.
+      planner: plan
+      # Every item is judged by a fresh session that did not build it. Sent
+      # back twice at most; after that the item is set aside and the run goes on.
+      review: { skill: work-review, rounds: 2 }
+      kinds:
+        # An item is done when the game plays for twenty seconds of game time
+        # with scripted input and no script error. Kiln then runs the game in a
+        # window and takes three pictures of it for the reviewer. `<item>` is
+        # the item's id.
+        code:
+          skill: build-loop
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
+          capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
+          shows: ['.kiln/work/<item>/shots/*.png']
+        level:
+          skill: build-loop
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
+          capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
+          shows: ['.kiln/work/<item>/shots/*.png']
+    gate:
+      question: Play the game. Is this the MVP?
+      options: [Yes, { label: Change something, then: redo }]
+    playable: true

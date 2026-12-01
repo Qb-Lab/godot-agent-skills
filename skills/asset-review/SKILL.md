@@ -25,9 +25,9 @@ the report says so.
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.py"
-python3 "$R" status && python3 "$R" list --needs-review
-python3 "$R" show <ID>                    # spec, files, decisions, history (incl. any FORCED gate)
+R="$SKILL_DIR/../art-direction/scripts/registry.sh"
+bash "$R" status && bash "$R" list --needs-review
+bash "$R" show <ID>                    # spec, files, decisions, history (incl. any FORCED gate)
 ```
 
 Then read: the bible sections the asset touches, its `spec_file`, the `DD-` entries it cites,
@@ -56,6 +56,7 @@ Rank by threat to the game, not by how many things you noticed.
 ## Tools
 
 - `python3 "$SKILL_DIR/scripts/inspect-gltf.py" <file.glb|.gltf> [--budget N] [--expect-height H]`
+  (on Windows `python` or `py -3`: `python3` is usually a stub there)
   — nodes with non-identity transforms, meshes with triangle counts and attribute presence
   (normals, UVs, tangents, skin), materials and textures, animations and durations, skin
   joint count, bounding box in metres, pivot offset from the floor, Godot import-hint
@@ -103,13 +104,44 @@ In-game feel of the throw arc — needs the user to run `props_test.tscn`.
 Then record it:
 
 ```bash
-python3 "$R" verdict ENV_PROP_DINING_CHAIR_01 fail --note "1 pivot at centre; 2 trimesh col on rigid body; 3 legs under DD-004 min"
+bash "$R" verdict ENV_PROP_DINING_CHAIR_01 fail --note "1 pivot at centre; 2 trimesh col on rigid body; 3 legs under DD-004 min"
 # or
-python3 "$R" verdict ENV_PROP_DINING_CHAIR_01 pass --note "inspected in file + engine load; in-game throw confirmed by user 2026-09-12"
+bash "$R" verdict ENV_PROP_DINING_CHAIR_01 pass --note "inspected in file + engine load; in-game throw confirmed by user 2026-09-12"
 ```
 
 Say what is genuinely right, specifically — it tells the builder what not to touch. Do not
 pad a good asset with soft concerns to look thorough; if it passes, it passes.
+
+## When Kiln asks for the review
+
+In a Kiln run an `art` work item is reviewed by a session Kiln opens for it. Its brief starts
+with "Review", gives the item's spec and acceptance lines, lists what changed and the pictures
+to look at, and names a verdict file. Then three things differ from the above:
+
+- **The verdict goes into that file**, `.kiln/work/<item id>/review.json`, as JSON and nothing
+  else. Kiln reads it and nothing else of what you say:
+
+  ```json
+  {
+    "verdict": "rework",
+    "notes": "1 [blocking] pivot at mesh centre, not floor: bbox min.y = -0.45 m, every placement floats; re-export with the origin at the base. 2 [polish] legs 4 cm against the 7 to 9 cm rule of DD-004. Triangle count and material remap are right: leave them.",
+    "failed": ["The chair stands on the floor of the test scene"]
+  }
+  ```
+
+  `verdict` is `"pass"` (your VALIDATED) or `"rework"` (your REWORK). `notes` is the ranked
+  findings of the report, blocking first, and what is right and must not be touched; a
+  `rework` needs them. `failed` is the acceptance lines of the brief that are not met, copied
+  as written.
+- **You write nothing else.** Kiln refuses a write anywhere but that folder, so do not run
+  `registry.sh verdict`, and do not save the report as a file: the notes are the report. The
+  builder that takes the item back records your verdict in the registry.
+- **The acceptance lines of the brief come first.** Review against them, then against the
+  bible and the spec as above. A blocking finding the lines do not name still fails the item
+  when the game will hit it; say which rule it breaks.
+
+Human calls stay human here too: a line about taste that you cannot check is named in the
+notes and left out of `failed`.
 
 ## Taste, approvals, and the bible itself
 

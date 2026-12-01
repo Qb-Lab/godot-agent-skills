@@ -4,8 +4,10 @@
 what was rejected, what is authoritative, what is next". Claude never relies on conversation
 memory for any of those; it runs `registry.py` and reads the answer.
 
-The script lives at `scripts/registry.py` beside the `art-direction` skill. From another skill
-resolve it as `$SKILL_DIR/../art-direction/scripts/registry.py` — the skills are siblings in
+The script lives at `scripts/registry.py` beside the `art-direction` skill, and is started
+through `scripts/registry.sh` beside it, which finds the Python this machine has (`python3`,
+`python` or `py -3`: on Windows `python3` is usually a stub that runs nothing). From another
+skill resolve it as `$SKILL_DIR/../art-direction/scripts/registry.sh` — the skills are siblings in
 both the repo layout and every installed layout. If the script is genuinely absent, the file
 is plain JSON in the format below and can be edited directly; keep the invariants by hand
 (append to `history`, never delete, VALIDATED only from a review).
@@ -133,23 +135,23 @@ same thing is not generated again next month.
 ## Commands
 
 ```bash
-R="$SKILL_DIR/scripts/registry.py"            # or ../art-direction/scripts/registry.py
-python3 "$R" status                            # orientation — always first
-python3 "$R" list [--phase 1] [--status BLOCKOUT] [--type prop] [--kit KIT_X] [--needs-review] [--all] [--json --ids]
-python3 "$R" show ID [--json] [--history N]
-python3 "$R" deps ID
-python3 "$R" add ID --type T --phase N [--name] [--purpose] [--hero] [--blockout] \
+R="$SKILL_DIR/scripts/registry.sh"            # or ../art-direction/scripts/registry.sh
+bash "$R" status                            # orientation — always first
+bash "$R" list [--phase 1] [--status BLOCKOUT] [--type prop] [--kit KIT_X] [--needs-review] [--all] [--json --ids]
+bash "$R" show ID [--json] [--history N]
+bash "$R" deps ID
+bash "$R" add ID --type T --phase N [--name] [--purpose] [--hero] [--blockout] \
         [--spec '{"gameplay":"…"}' | --spec-field key=value …] [--spec-file P] [--kit K] [--decision DD-004]… [--depends-on ID]…
-python3 "$R" set ID STATUS [--note "…"] [--force]
-python3 "$R" review ID request|approve|rework [--note "…"]
-python3 "$R" verdict ID pass|fail [--note "ranked findings"]      # asset-review only
-python3 "$R" file ID PATH --kind source|output|godot|concept|reference|spec \
+bash "$R" set ID STATUS [--note "…"] [--force]
+bash "$R" review ID request|approve|rework [--note "…"]
+bash "$R" verdict ID pass|fail [--note "ranked findings"]      # asset-review only
+bash "$R" file ID PATH --kind source|output|godot|concept|reference|spec \
         [--tool T --model M --prompt "…" --negative-prompt "…" --seed S --ref P]
-python3 "$R" edit ID field value                 # name purpose phase hero blockout kit spec.<key>; append to decisions/depends_on/variants
-python3 "$R" note ID "text"
-python3 "$R" supersede OLD NEW [--name] [--note]
-python3 "$R" validate                            # consistency + files on disk; exit 1 on FAIL
-python3 "$R" schema
+bash "$R" edit ID field value                 # name purpose phase hero blockout kit spec.<key>; append to decisions/depends_on/variants
+bash "$R" note ID "text"
+bash "$R" supersede OLD NEW [--name] [--note]
+bash "$R" validate                            # consistency + files on disk; exit 1 on FAIL
+bash "$R" schema
 ```
 
 `--registry PATH` or `$ASSET_REGISTRY` overrides the default location; the default is found

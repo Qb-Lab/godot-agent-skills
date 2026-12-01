@@ -140,12 +140,12 @@ and its generation metadata — tool, model, full prompt, negative prompt, seed,
 image — so any concept can be reproduced, iterated, or proven rejected next month:
 
 ```bash
-R="$SKILL_DIR/scripts/registry.py"
-python3 "$R" add CONCEPT_VISUAL_R1_A --type concept --phase 0 --name "R1 A — Stylised Low-Poly Horror" \
+R="$SKILL_DIR/scripts/registry.sh"
+bash "$R" add CONCEPT_VISUAL_R1_A --type concept --phase 0 --name "R1 A — Stylised Low-Poly Horror" \
         --purpose "Visual-target candidate, round 1" --spec-field direction="stylised low-poly, …" \
         --spec-field scene="dining room / chair swing / stalker at door" --decision DD-002
-python3 "$R" set CONCEPT_VISUAL_R1_A CONCEPT --note "generated"
-python3 "$R" file CONCEPT_VISUAL_R1_A art/concepts/visual-target/r1_a_stylised-low-poly.png --kind concept \
+bash "$R" set CONCEPT_VISUAL_R1_A CONCEPT --note "generated"
+bash "$R" file CONCEPT_VISUAL_R1_A art/concepts/visual-target/r1_a_stylised-low-poly.png --kind concept \
         --tool "<tool>" --model "<model>" --prompt "…" --negative-prompt "…" --seed 184223
 ```
 
@@ -202,11 +202,11 @@ in `depends_on` (that is a *build* dependency, and a parent that is later reject
 show the child as blocked):
 
 ```bash
-python3 "$R" add CONCEPT_VISUAL_R2_A --type concept --phase 0 --name "R2 A — B lighting + D characters" \
+bash "$R" add CONCEPT_VISUAL_R2_A --type concept --phase 0 --name "R2 A — B lighting + D characters" \
         --spec-field borrowed="lighting: CONCEPT_VISUAL_R1_B; character proportions: CONCEPT_VISUAL_R1_D; environment: approved direction" \
         --spec-field scene="<same scene brief>"
-python3 "$R" supersede CONCEPT_VISUAL_R1_B CONCEPT_VISUAL_R2_A --note "folded into R2 A (lighting)"
-python3 "$R" supersede CONCEPT_VISUAL_R1_D CONCEPT_VISUAL_R2_A --note "folded into R2 A (characters)"
+bash "$R" supersede CONCEPT_VISUAL_R1_B CONCEPT_VISUAL_R2_A --note "folded into R2 A (lighting)"
+bash "$R" supersede CONCEPT_VISUAL_R1_D CONCEPT_VISUAL_R2_A --note "folded into R2 A (characters)"
 ```
 
 Parents the user drew from are `SUPERSEDED` by the refined entry (their `superseded_by`

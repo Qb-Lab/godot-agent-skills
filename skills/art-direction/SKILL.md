@@ -32,7 +32,7 @@ exists:
 3. `docs/design/PRODUCTION.md` — phases, current phase, reusable systems.
 4. `docs/design/DECISIONS.md` — skim the titles; read any `DD-` entry you are about to
    touch. Rejected alternatives stay rejected unless their revisit condition is met.
-5. The registry: `python3 "$SKILL_DIR/scripts/registry.py" status` — what exists, what
+5. The registry: `bash "$SKILL_DIR/scripts/registry.sh" status` — what exists, what
    awaits approval, what is in rework, which phase is open. (`SKILL_DIR` is the directory
    holding this file; never hard-code an install path.)
 

@@ -99,6 +99,8 @@ taste stays a human call.
 | `art-direction` | The design-side `grill-me`: one decision at a time, taught before asked, options with tradeoffs and a recommendation — then five curated visual-concept images of one gameplay moment to compare and refine before the Art Bible locks — producing the Art Bible, the production plan, and buildable asset specs |
 | `asset-builder` | Executes approved asset work by the right method — blockout before beauty, shader not texture, kit not thirty walls — and leaves it game-ready in Godot with its state recorded |
 | `godot-world` | A small outdoor world by script: noise terrain with collision, scattered foliage, water, and lighting presets, saved as a scene with a screenshot for approval. Blockout scenery, not a terrain system; the screenshot needs a display |
+| `game-director` | The whole first version of a 2D game as work items, each small enough for one session to build and one reviewer to judge, core loop first on placeholder shapes; written to `.kiln/work/items.json` for Kiln to build one at a time. Carries Kiln's play-check and capture scripts |
+| `work-review` | The judge of a built code or level item: looks at the pictures Kiln took, reads what changed, runs the game without changing it, and writes a pass or rework verdict with notes a builder can act on |
 | `asset-review` | The separated judge: inspects the real files and scenes against concept, Art Bible, spec, budgets, and Godot practice; the only thing that marks an asset VALIDATED |
 | `steam-store-assets` | Capsule, logo, trailer, screenshots and store GIFs — produced as candidates, judged on the thumbnail ladder rather than at full size, captured deterministically in Godot |
 
@@ -212,7 +214,7 @@ cd path/to/your-game
 ```
 
 Idempotent, and it merges alongside hooks other packs registered on the same event — it will
-not clobber GodotPrompter's `SessionStart` entry. Claude Code only; `bash` and `python3`
+not clobber GodotPrompter's `SessionStart` entry. Claude Code only; `bash` and Python 3 (found as `python3`, `python` or `py -3`: see `hooks/py.sh`)
 required. Read `hooks/` first: two of them can block your work.
 
 Or take both halves as a Claude Code plugin, which picks up skills and `hooks/hooks.json`

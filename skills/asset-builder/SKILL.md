@@ -26,8 +26,8 @@ Read, every session, in this order — the registry is the memory, not the conve
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.py"   # siblings in every layout
-python3 "$R" status
+R="$SKILL_DIR/../art-direction/scripts/registry.sh"   # siblings in every layout
+bash "$R" status
 ```
 
 Then `docs/design/ART-BIBLE.md`, `docs/design/PRODUCTION.md` (current phase, reusable systems,
@@ -141,11 +141,17 @@ because the geometry "seems fine".
 After each asset or increment:
 
 ```bash
-python3 "$R" file ID <path> --kind source|output|godot [--tool … --prompt … --seed …]
-python3 "$R" set  ID CONCEPT|BLOCKOUT|PRODUCTION|INTEGRATED --note "what was done"
-python3 "$R" review ID request --note "what to look at"        # at a human checkpoint
-python3 "$R" validate
+bash "$R" file ID <path> --kind source|output|godot [--tool … --prompt … --seed …]
+bash "$R" set  ID CONCEPT|BLOCKOUT|PRODUCTION|INTEGRATED --note "what was done"
+bash "$R" review ID request --note "what to look at"        # at a human checkpoint
+bash "$R" validate
 ```
+
+**In a Kiln work item that was sent back**, the brief ends with "Sent back by the reviewer"
+and the reviewer's notes. The reviewer could not write the registry, so record its verdict
+first, from `.kiln/work/<item id>/review.json`: `bash "$R" verdict ID fail --note "<its notes>"`.
+After a `pass` nothing sends the item back, and the next art item's builder records it the same
+way (`verdict ID pass`) for any asset whose verdict file says `pass` and whose entry does not.
 
 Never set `VALIDATED` — that is `asset-review`'s verdict, from a session that did not build
 the thing. If Godot files changed, run `godot-verify` before reporting; the Stop hook will

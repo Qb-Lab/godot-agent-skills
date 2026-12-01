@@ -9,7 +9,7 @@ payload="$(cat)"
 
 # Never block twice for the same turn — one nudge, then get out of the way.
 active="$(printf '%s' "$payload" \
-  | python3 -c 'import json,sys;print(json.load(sys.stdin).get("stop_hook_active",False))' 2>/dev/null || echo True)"
+  | "$(dirname "${BASH_SOURCE[0]}")/py.sh" -c 'import json,sys;print(json.load(sys.stdin).get("stop_hook_active",False))' 2>/dev/null || echo True)"
 [ "$active" = "True" ] && exit 0
 
 d="${CLAUDE_PROJECT_DIR:-$PWD}"; ROOT=""

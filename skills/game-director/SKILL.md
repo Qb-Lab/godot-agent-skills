@@ -1,0 +1,211 @@
+---
+name: game-director
+description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .kiln/work/items.json for Kiln to build one item at a time. Use when a Kiln pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user answered a build gate with a change and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
+category: production
+---
+
+# Game Director
+
+Nobody builds a game in one sitting, and an agent does not either. A session that is told
+"build the game" builds the part it thought of first, runs out of room, and leaves the rest
+unsaid. This skill is the one session that sees the whole game and builds none of it: it cuts
+the agreed MVP into **work items**, each one a thing a fresh session can build in one go and a
+second fresh session can judge by looking.
+
+The plan is a file, `.kiln/work/items.json`. Kiln reads it, turns each item into a step of
+its own, and for each one: opens a builder session that knows only the state files and the
+item's own words, runs the item's check, takes pictures, and hands the item to a reviewer
+that did not build it. So everything a builder and a reviewer need is in the item. They
+cannot ask you, and they do not see the other items.
+
+This skill plans. It writes no game code, no scene and no asset.
+
+## Before you plan
+
+Read, in this order:
+
+1. **`docs/design/GAME.md`**: "The game, as agreed" and "Current MVP scope". The lists "In"
+   and "Cut, and why" are the contract. Plan everything under "In" and nothing under "Cut".
+2. **`docs/design/DECISIONS.md`**, if it is there, for decisions the plan must respect.
+3. **`docs/design/ART-BIBLE.md`**, if it is there: the look the game will get. Without it the
+   whole plan is on placeholder shapes, which is fine.
+4. **The kinds.** Your brief names the kinds of item this pipeline builds (`kinds:` under
+   "Inputs"). An item of any other kind fails the whole file. Plan only work those kinds can
+   do: when there is no `art` or `audio` kind, plan no art and no sound, and say so in your
+   reply.
+5. **`.kiln/work/items.json`**, if it is there. Then this is not the first plan: go to
+   [Planning a change](#planning-a-change).
+
+If `GAME.md` has no agreed scope, stop and say so. Do not invent one.
+
+## Step 1: put Kiln's two scripts into the project
+
+Kiln checks every item by running the game, and takes the reviewer's pictures by running it
+in a window. Both are scripts that sit beside this file, in `scripts/`. One command copies
+them into the project's `tools/` folder:
+
+```bash
+"$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
+```
+
+It prints `INSTALL kiln tools: 2 scripts -> tools`. If the folder has no `project.godot` yet,
+write a minimal one with your file tools first (`config_version=5`, an `[application]`
+section with `config/name`); the first item gives the project its main scene.
+
+- `tools/kiln_playcheck.gd` plays the main scene for twenty seconds with scripted input and
+  fails on a scene that does not load or on any script error. It is every item's check, so
+  **every item must leave the game running**, the first one included.
+- `tools/kiln_capture.gd` runs a scene in a window, presses the game's input actions in
+  turn, and saves three pictures to `.kiln/work/<item id>/shots/`. It shows the main scene
+  unless the item's builder writes `.kiln/work/<item id>/capture.json` (see the top of the
+  script for its three keys).
+
+## Step 2: cut the game into items
+
+### The size of an item
+
+One item is what one session builds and proves in one go: one system, one screen, one level,
+one enemy. "The player runs and jumps" is an item. "Combat" is three. "Add a variable" is
+none. The test: can you write three to six acceptance lines that a person could check from
+three screenshots and a twenty-second run? If you need fifteen lines, it is several items. If
+you can only write "it works", you do not know what the item is yet.
+
+A complete small 2D game is usually **15 to 40 items**. Kiln takes at most 80.
+
+### The order
+
+Items are built in file order, one at a time. Order them so that the game runs after every
+single one, and so that the expensive mistakes are found first.
+
+**Milestone 1, `core-loop`: the game is playable on coloured shapes.** Nothing else is
+planned before this, and nothing in it waits for art.
+
+1. **The first item sets the project up**: the main scene, the window size, and every input
+   action the game will ever use, by name (`move_left`, `move_right`, `jump`, `shoot`,
+   `pause`). Name the actions in its spec and reuse those exact names in every later item:
+   builders, the play-check and the capture all press actions by name.
+2. The player and how it moves.
+3. The main verb beyond movement, if there is one.
+4. One of what opposes the player: one enemy, one hazard.
+5. How a level is won. How it is lost. What happens then (restart, next level).
+6. **An integration item** that plays the loop from start to win and from start to lose, and
+   fixes what does not join up.
+
+**Milestone 2, `levels`: all of the game.** Each level is an item of its own. So is each
+further enemy or hazard, the progression between levels, and each screen: title, pause, game
+over, win. The HUD is an item. Putting a thing into the levels it appears in is its own item
+when the thing and the levels are built apart.
+
+**Milestone 3, `finish`:** what makes it a whole: the full run from the title screen through
+every level to the end screen as one integration item, then the game's own rough edges
+(a restart that keeps state, a pause that leaks input).
+
+Art and sound come after milestone 1, when the pipeline has kinds for them: each such item
+names the placeholder it replaces. Never plan them into the core loop.
+
+### What an item says
+
+```json
+{
+  "id": "player-move",
+  "title": "The player runs and jumps",
+  "kind": "code",
+  "milestone": "core-loop",
+  "after": ["project-setup"],
+  "spec": "Add the player to res://scenes/main.tscn as a CharacterBody2D named Player with a script res://player/player.gd. It moves left and right with the actions move_left and move_right at 220 px/s and jumps with jump, about three tiles high (a tile is 32 px), with gravity pulling it back to the Ground node that project-setup made. Draw it as a 28 x 44 px rectangle, colour #e8693a: placeholder art, a later item replaces it. Not in this item: enemies, a camera that follows, any animation.",
+  "accept": [
+    "A rectangle in #e8693a stands on the ground in the first picture",
+    "The rectangle is further right in a later picture than in the first: move_right moves it",
+    "The play-check passes: the main scene runs for 20 s with no script error",
+    "Releasing every action leaves the player standing still on the ground"
+  ]
+}
+```
+
+| Field | Rule (Kiln refuses the whole file on any breach) |
+|---|---|
+| `id` | Lower-case letters, digits and dashes. Unique. It names the item's folder, so keep it short. |
+| `title` | What exists when the item is done. At most 120 characters. |
+| `kind` | One of the kinds your brief lists. |
+| `spec` | What to build, in plain words. At most 4,000 characters. |
+| `accept` | At least one line, each at most 500 characters. |
+| `after` | Optional. Ids of **earlier** items this one builds on. |
+| `milestone` | Optional short name. |
+
+**The spec** is everything the builder knows about this item beyond the state files. Say what
+to build, in which scene and under which node and file names, with which input actions, with
+which numbers where the feel depends on them (speeds, sizes, counts), what the placeholder
+looks like (a shape, a size, one colour per role, the same colour for the same role in every
+item), and what is **not** in this item. If the result is not seen in the main scene, say
+which scene shows it, so that the builder writes `capture.json` for it.
+
+**The acceptance lines** are what the reviewer holds the result to, and all it holds it to.
+Each line must be checkable from a picture, from the run, or from the files:
+
+- Good: "Three platforms are visible above the ground", "The score label reads 0 at the
+  start", "Touching the spike reloads the level: the player is back at the start position in
+  a later picture", "`res://levels/level_2.tscn` exists and is the scene loaded after level 1
+  is won".
+- Useless: "The jump feels good", "The code is clean", "It works". A reviewer can only guess
+  at these, and a guess either passes everything or nothing.
+
+**`after`** is for a real dependency: this item cannot be built without that one. Kiln sets
+an item aside when a reviewer does not pass it in its rounds, and every item that names it in
+`after` goes with it. So do not chain everything to everything: an item that only comes later
+in the order needs no `after`.
+
+## Step 3: write the file and check it
+
+Write `.kiln/work/items.json` with your file tools, as `{ "items": [ ... ] }`, the items in
+build order. Then check it with the rules Kiln will apply:
+
+```bash
+"$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/check_items.gd" -- .kiln/work/items.json code,level
+```
+
+The last argument is the kinds from your brief, with commas. It prints every problem at once,
+or `ITEMS ok: 23 items`. Fix what it reports and run it again. A file Kiln cannot use fails
+the build step before anything is built.
+
+Then read the list once more as its reviewer would:
+
+- Does every line under "In" in `GAME.md` have an item? Is anything planned that is under
+  "Cut"? Take it out.
+- Could the game be played after the last item of `core-loop`? If not, the milestone is wrong.
+- Is there an integration item at the end of each milestone?
+- Would a builder who reads only one item know which files to touch?
+
+## Step 4: hand over
+
+Update the entry file as the brief says. In `HANDOFF.md`, under "State", give the number of
+items per milestone and where the plan is; under "Next", that the build step builds them in
+order. End your reply with the milestones and their item titles, so the user can read the plan
+in the chat.
+
+## Planning a change
+
+When `.kiln/work/items.json` exists and your brief says what the user asked to change, the
+items in the file are built. Kiln builds only items it has not seen:
+
+- **Add new items at the end. Never edit, reorder or remove an item that is there**, and never
+  reuse an id.
+- A change to something built before is a new item that says what to change: "The jump is
+  one tile higher" with `after` naming the item that made the jump.
+- Give the new items a milestone of their own, named for the request (`change-higher-jump`).
+- Several changes in one request are several items. End with an integration item when they
+  touch each other.
+- When the request changes the design (a new enemy, a rule that is different), record that in
+  `GAME.md` with `design-record` before you plan it. When it contradicts an agreed decision,
+  say so in your reply and plan what the user now asked for.
+
+Check the file again with `check_items.gd`.
+
+## What not to do
+
+- Do not build. A director that fixes one thing "while it is here" has made a change no
+  reviewer saw.
+- Do not plan what `GAME.md` cut, however small.
+- Do not write acceptance lines about taste. Whether the game is fun is the user's to say, at
+  the gate.
+- Do not put art or sound into the core loop.
+- Do not write an item that leaves the game broken "until the next item".
