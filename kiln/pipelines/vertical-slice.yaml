@@ -12,11 +12,16 @@
 # An option marked `then: redo` asks the user what to change and runs its step
 # again with that note; one marked `then: stop` ends the run. Any other answer
 # moves the run on. This needs a Kiln newer than 0.1.0, which rejects the file.
+#
+# The blockouts step takes its skill from another repo, art-agent-skills, which
+# must be installed in Kiln beside this one (`requires`). It builds the props
+# with Blender, and its gate shows the preview pictures above the answers.
 
 id: vertical-slice
 name: Godot vertical slice
 engine: godot
-tools: [godot]
+tools: [godot, blender]
+requires: [art-agent-skills]
 
 state:
   # Inlined into every session. session-handoff owns the format.
@@ -28,6 +33,8 @@ state:
     - docs/design/MARKET.md
     - docs/design/PRODUCTION.md
     - docs/design/ART-BIBLE.md
+    # The list of blockout models, kept by art-agent-skills/blockout.
+    - art/BLOCKOUTS.md
   # Every step must leave HANDOFF.md with these headings.
   handoffHeadings: [State, Next]
 
@@ -78,11 +85,25 @@ steps:
       options: [Yes, { label: Revise, then: redo }]
     done: { file: docs/plans/prototype.md }
 
+  - id: blockouts
+    name: Blockout props
+    skill: art-agent-skills/blockout
+    inputs:
+      brief: the props and environment pieces docs/plans/prototype.md needs, six at most, at the sizes the plan gives
+      then: render each with art-agent-skills/preview and check that they load with art-agent-skills/import-godot
+    gate:
+      question: Are these blockouts right for the prototype?
+      options: [Yes, { label: Revise, then: redo }]
+      shows: ['art/previews/*.png']
+    # Passes when a preview picture is new or changed: every model has one.
+    done: { file: art/previews }
+
   - id: prototype
     name: Build the prototype
     skill: build-loop
     inputs:
       plan: docs/plans/prototype.md
+      models: use the blockouts under art/models (listed in art/BLOCKOUTS.md) where the plan calls for a prop
       verify: godot-verify after every change
     gate:
       question: Play the prototype. Is the core loop worth continuing?
