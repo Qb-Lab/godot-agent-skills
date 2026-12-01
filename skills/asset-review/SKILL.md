@@ -143,6 +143,48 @@ to look at, and names a verdict file. Then three things differ from the above:
 Human calls stay human here too: a line about taste that you cannot check is named in the
 notes and left out of `failed`.
 
+### A generated 2D asset: judge it where the game shows it
+
+A picture made by a generator is nearly always handsome on its own. What goes wrong is that
+it does not belong: to the direction, to the assets beside it, or to the size the game draws
+it at. So do not judge the raw picture, and do not judge the asset alone. Look at these, in
+this order, and read each one before you read any prompt or code:
+
+1. **The pictures of the running game** the brief lists (`shots/shot-*.png`). The asset is
+   judged here, at the size the game draws it, against the background it stands on. Find it
+   first. If you cannot find it at a glance, or cannot tell what it is, that is the finding:
+   an enemy that reads as scenery fails however well it is painted.
+2. **The board**, `.kiln/work/<item id>/board.png`, when the brief lists it: the new asset
+   first, then approved assets of the same game, all at game size on grey. Compare the new one
+   to its neighbours, one rule at a time: outline (colour, weight, there or not), palette (does
+   it use the bible's colours, is it lighter or more saturated than the rest), the direction
+   of the light, how much detail there is for its size, and its scale against the player. One
+   asset with a black outline among plum ones is a `rework` with that sentence in the notes.
+   No board is not a failure by itself: compare in the game's pictures instead, and say so.
+3. **`docs/design/ART-BIBLE.md`**: the approved direction and its style line, and the list
+   under "Assets". The approved concept picture it names is the target the whole set is held
+   to; open it.
+4. **The `.gen.json` beside the raw picture** (under `art/source/`): the prompt must start
+   with the bible's style line, word for word. A prompt without it is a finding even when the
+   picture looks right, because the next one will not.
+
+Then the things a generated asset gets wrong that a picture shows:
+
+- **Cut wrong.** A tile whose top is another tile's bottom, a sprite with a slice of its
+  neighbour beside it, a frame whose ear is cut off, a part missing from a cutout character.
+- **Not on the ground.** Feet above or inside the surface: the collision is not where the
+  atlas's `surface` says, or the sprite's offset is not at its feet.
+- **Stretched or scaled in the scene.** Soft or blocky against its neighbours. The asset is
+  cut to its size by `tools/kiln_art.gd`; a `scale` on its node is a finding.
+- **A seam.** A line every tile across the ground, a background that jumps where it repeats.
+- **Motion** (a character): in the three pictures the pose should differ. A cutout whose parts
+  have come apart, or a sheet that slides without moving its legs, shows in them.
+- **The placeholder is still there**, or the thing plays differently than before: art changes
+  what is drawn, not where the collision is.
+
+A character's cutout is stiffer than a drawn animation and its limbs do not bend. That is the
+method's known price and not a finding; parts that do not meet are.
+
 ## Taste, approvals, and the bible itself
 
 - **Human calls stay human.** Whether the creature is *scary*, whether the chair is *funny* —

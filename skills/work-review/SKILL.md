@@ -1,6 +1,6 @@
 ---
 name: work-review
-description: Judge one built work item of a game against the item's own acceptance lines, as a reviewer that did not build it, by looking at the pictures Kiln took of the result, reading what changed, and running the game without changing it, then write a pass or rework verdict with notes a builder can act on to .kiln/work/<item id>/review.json. Use when Kiln opens a review of a code, level or integration item; when a brief starts with "Review" and names a verdict file; or when the user asks for a second look at something an agent just built, whether an item is really done, or why a built feature does not match what was asked.
+description: Judge one built work item of a game against the item's own acceptance lines, as a reviewer that did not build it, by looking at the pictures Kiln took of the result, reading what changed, and running the game without changing it, then write a pass or rework verdict with notes a builder can act on to .kiln/work/<item id>/review.json. Use when Kiln opens a review of a code, level, sound or integration item; when a brief starts with "Review" and names a verdict file; or when the user asks for a second look at something an agent just built, whether an item is really done, or why a built feature does not match what was asked.
 category: production
 ---
 
@@ -17,8 +17,9 @@ mistakes cost: a reviewer that passes everything lets a broken game through with
 record, and a reviewer that passes nothing throws away finished work. **Your job is to be
 right, not to be strict.**
 
-This skill judges `code`, `level` and integration items. Art is judged by `asset-review`,
-against the Art Bible.
+This skill judges `code`, `level` and integration items, and `audio` items by what can be
+measured ([A sound item](#a-sound-item)). Art is judged by `asset-review`, against the Art
+Bible.
 
 ## The rule that is not yours to bend
 
@@ -106,6 +107,38 @@ You may run the game. These change nothing that matters and are allowed:
 
 The second form plays one scene. A scene that the main scene never reaches can break without
 the item's check noticing: play it when the item made it.
+
+## A sound item
+
+An `audio` item comes with no pictures: there is nothing to see, and you cannot hear. Nobody
+in the run can. So you do not judge whether a sound is right; you judge what can be measured
+and read, and you say plainly that it was not heard.
+
+- **The files.** Each sound the spec lists exists where the acceptance lines say, in the
+  format the game wants: a short sound is a mono WAV under `audio/sfx/`, music an Ogg Vorbis
+  under `audio/music/`. An MP3 under `audio/source/` is the generator's original, not the
+  game's sound.
+- **`audio/AUDIO.md`.** One row per sound with its length and level, and the command that
+  made it. Hold the numbers to the acceptance lines and to sense: a jump sound of four
+  seconds, a sound at -30 dB, music that says "loops: no".
+- **Measure one yourself** when a row looks wrong or is missing. This writes nothing:
+
+  ```bash
+  "$FFMPEG_BIN" -hide_banner -nostats -i audio/sfx/jump.wav -af volumedetect -f null -
+  ```
+
+  `Duration`, the `Stream` line (mono or stereo, 44,100 Hz) and `max_volume` are the facts.
+- **It loads, and a loop loops**: `"$GODOT_BIN" --headless --path . --script
+  res://audio/scripts/check_audio.gd` prints one line per sound, with `loops` or `plays once`.
+- **It is played.** Read the changed code: the sound is loaded and played from the script and
+  on the event the spec names. A file nothing plays fails the line that says it is heard in
+  the game.
+- **What it was asked to be.** The `.gen.json` beside each original under `audio/source/` has
+  the prompt. A prompt for a "deep cinematic boom" in a game `GAME.md` calls gentle is a
+  finding you can make without ears.
+
+End the notes of a `pass` with "Not heard by anyone: whether the sounds suit the game is for
+the user." That sentence is true of every sound item and the user needs to read it.
 
 ## The verdict
 

@@ -28,7 +28,8 @@ Read, in this order:
    and "Cut, and why" are the contract. Plan everything under "In" and nothing under "Cut".
 2. **`docs/design/DECISIONS.md`**, if it is there, for decisions the plan must respect.
 3. **`docs/design/ART-BIBLE.md`**, if it is there: the look the game will get. Without it the
-   whole plan is on placeholder shapes, which is fine.
+   whole plan is on placeholder shapes, which is fine. With it, see
+   [Record the look](#record-the-look-first) before anything else.
 4. **The kinds.** Your brief names the kinds of item this pipeline builds (`kinds:` under
    "Inputs"). An item of any other kind fails the whole file. Plan only work those kinds can
    do: when there is no `art` or `audio` kind, plan no art and no sound, and say so in your
@@ -38,17 +39,37 @@ Read, in this order:
 
 If `GAME.md` has no agreed scope, stop and say so. Do not invent one.
 
-## Step 1: put Kiln's two scripts into the project
+## Record the look first
+
+When the look step ran before you, the user was shown five concept pictures and asked "Which
+look?". Their answer, a letter, is in your context among the answers not yet recorded, and
+the bible still says `EXPLORING`: the session that made the pictures ended before the user
+chose. You are the first session after the choice, so you write it down, before you plan:
+
+- In `docs/design/ART-BIBLE.md`, under *Visual concept exploration*: the approved candidate
+  by letter and name, its picture (`docs/design/concepts/<letter>.png`), the date, and that
+  the others were not chosen. Under *Visual direction*: that candidate's style line, copied
+  from the table word for word, as "**Style line:** …". Set both sections to `APPROVED`.
+- One entry in `docs/design/DECISIONS.md` with `design-record`: the look chosen, the four
+  alternatives, and that the user chose it from pictures.
+
+Change nothing else in the bible. If the bible is `EXPLORING` and there is no answer to
+"Which look?" in your context, say so in your reply and plan the art items anyway, naming the
+direction the bible recommends as not yet approved. If there is no bible, there is no look to
+record and no art to plan.
+
+## Step 1: put Kiln's scripts into the project
 
 Kiln checks every item by running the game, and takes the reviewer's pictures by running it
-in a window. Both are scripts that sit beside this file, in `scripts/`. One command copies
-them into the project's `tools/` folder:
+in a window. Both are scripts that sit beside this file, in `scripts/`, with a third that
+turns a generated picture into what the game draws. One command copies them into the
+project's `tools/` folder:
 
 ```bash
 "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
 ```
 
-It prints `INSTALL kiln tools: 2 scripts -> tools`. If the folder has no `project.godot` yet,
+It prints `INSTALL kiln tools: 3 scripts -> tools`. If the folder has no `project.godot` yet,
 write a minimal one with your file tools first (`config_version=5`, an `[application]`
 section with `config/name`); the first item gives the project its main scene.
 
@@ -59,6 +80,9 @@ section with `config/name`); the first item gives the project its main scene.
   turn, and saves three pictures to `.kiln/work/<item id>/shots/`. It shows the main scene
   unless the item's builder writes `.kiln/work/<item id>/capture.json` (see the top of the
   script for its three keys).
+- `tools/kiln_art.gd` is for the builders of `art` items: it trims a sprite, slices a tile
+  atlas by where its rows are, cuts a sprite sheet or a parts picture apart, and mirrors a
+  background. You do not run it.
 
 ## Step 2: cut the game into items
 
@@ -101,7 +125,8 @@ every level to the end screen as one integration item, then the game's own rough
 (a restart that keeps state, a pause that leaks input).
 
 Art and sound come after milestone 1, when the pipeline has kinds for them: each such item
-names the placeholder it replaces. Never plan them into the core loop.
+names the placeholder it replaces. Never plan them into the core loop. See
+[Art and sound items](#art-and-sound-items).
 
 ### What an item says
 
@@ -153,6 +178,60 @@ Each line must be checkable from a picture, from the run, or from the files:
 an item aside when a reviewer does not pass it in its rounds, and every item that names it in
 `after` goes with it. So do not chain everything to everything: an item that only comes later
 in the order needs no `after`.
+
+### Art and sound items
+
+Plan these only when your brief lists the kinds `art` and `audio`, and art only when the
+bible has a direction. They are a milestone of their own, **`look-and-sound`**, placed after
+`core-loop` and before `finish`, so that the last integration item plays the game as the user
+will see and hear it. Levels may come before or after it; art items that replace a
+placeholder used in every level need the levels to exist only if they change a level's
+layout, which they must not.
+
+An `art` item's builder generates pictures with a tool that costs money for each one, cuts
+them to the game's sizes, and puts them into the game in place of a placeholder. An `audio`
+item's builder does the same for sounds. Each such item:
+
+- **makes one thing or one family**: the player; one enemy; the ground tileset with its
+  platform and decorations; the three background layers; the pickups; the game's sound
+  effects; the music. A complete small game is 5 to 10 art items and 2 or 3 audio items, not
+  one per sprite.
+- **names the placeholder it replaces**, by node and scene, with the size it is drawn at:
+  "replaces the 28 x 44 px rectangle #e8693a of the Player node in res://scenes/main.tscn; the
+  character stands 44 px tall on a 32 px tile". The size is the game's, from the earlier
+  item, never the picture's.
+- **says what the thing is in the game's own terms**, from `GAME.md`: who the character is,
+  what the enemy does, which states it has to show (idle, run, jump; nothing the code does
+  not have). Do not write a prompt and do not describe a style: the builder takes the style
+  line from the bible, and a second description of the look in an item is a second look.
+- **says which method**, when it matters: a character is a cutout of generated parts unless
+  it needs only idle, run and jump, where a sprite sheet is allowed; tiles are one generated
+  atlas; a background is one picture per parallax layer.
+- **changes nothing about how the game plays**: "the collision shapes and speeds are as they
+  were" is an acceptance line of every art item.
+- **has `after`** naming the item that made the placeholder, and for art the item of the
+  first approved asset of the same family when there is one (the enemy after the player),
+  so that the builder has a neighbour to match.
+
+Order the art so that what sets the look comes first: the player, then the ground it stands
+on, then what stands beside them, then the backgrounds, then interface pieces. The reviewer
+of each later item compares it to the ones before.
+
+Acceptance lines for art are about what a picture of the running game shows: "The player is
+no longer a rectangle: a character with a head, a body and legs stands on the ground", "Its
+feet touch the top of the ground tiles in every picture", "The legs are in a different pose
+in the second picture than in the first", "The ground shows no line where one tile meets the
+next", "The enemy is clearly not part of the background: it can be found at a glance". Not
+"it looks good", and not "it matches the bible": the art reviewer holds every asset to the
+bible without being told.
+
+An `audio` item's spec lists each sound by what happens in the game (the jump, a hit, a
+pickup, winning a level) and where it is played from (which script, on which event), and for
+music the mood, the tempo in beats a minute and the length of the loop in bars, from
+`GAME.md`. Nobody in the run can hear, so its acceptance lines are what can be measured and
+read: "`audio/sfx/jump.wav` exists, is mono and shorter than 0.6 s", "`audio/AUDIO.md` has a
+row for each of the four sounds", "`player.gd` plays the jump sound where the jump starts",
+"The music file loops (its import says so) and its join was checked for a click".
 
 ## Step 3: write the file and check it
 
@@ -208,4 +287,6 @@ Check the file again with `check_items.gd`.
 - Do not write acceptance lines about taste. Whether the game is fun is the user's to say, at
   the gate.
 - Do not put art or sound into the core loop.
+- Do not describe the look in an art item. The bible has one style line; a second one in an
+  item is how a set stops agreeing.
 - Do not write an item that leaves the game broken "until the next item".
