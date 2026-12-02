@@ -1,6 +1,6 @@
 ---
 name: game-director
-description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .kiln/work/items.json for Kiln to build one item at a time. Use when a Kiln pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user answered a build gate with a change and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
+description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .kiln/work/items.json for Kiln to build one item at a time. Use when a Kiln pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user asked for a change to the built game, at the build gate or in the composer, and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
 category: production
 ---
 
@@ -38,6 +38,9 @@ Read, in this order:
    [Planning a change](#planning-a-change).
 
 If `GAME.md` has no agreed scope, stop and say so. Do not invent one.
+
+The first plan asks the user nothing, also when your brief says you can ask: the interview
+and the scope gate have settled the game. Asking is for a change.
 
 ## Record the look first
 
@@ -263,21 +266,71 @@ in the chat.
 
 ## Planning a change
 
-When `.kiln/work/items.json` exists and your brief says what the user asked to change, the
-items in the file are built. Kiln builds only items it has not seen:
+The user has played what was built and asks for something else, in their own words. Your
+brief then has a section **"The change asked for"** with those words, and
+`.kiln/work/items.json` is there with the items built so far. This is change mode. You plan
+the change and nothing else: the look is recorded, and Kiln's scripts are in `tools/`, so
+skip both.
+
+### Read first
+
+1. **The request**, every sentence of it. One message often holds several changes ("make the
+   jump higher and add a second enemy that flies" is two).
+2. **`docs/design/GAME.md`** and **`docs/design/DECISIONS.md`**: what was agreed, and what
+   was cut and why. A request can ask for something that was cut.
+3. **`.kiln/work/items.json`**: every item so far, with its id. You name them in `after`, and
+   you must not repeat one.
+4. **What the game has**: the "Assets" list in `docs/design/ART-BIBLE.md` and
+   `audio/AUDIO.md` when the request touches the look or the sound, and the asset registry
+   where the project has one. An art item says which asset it replaces by its path.
+5. **The answers in your context.** One may say that an earlier change was **rolled back**:
+   that change is not in the game and its items are gone from the file. Do not plan it again
+   unless this request asks for it, and record with `design-record` that it was withdrawn.
+
+### Ask only when you must
+
+When your brief says you can ask the user (it names the `ask_user` tool), ask before you
+plan, one question at a time, each with options and the one you recommend, in two cases only:
+
+- **The request can be read in two ways that are built differently.** "Make it harder": more
+  enemies, faster ones, or fewer lives? Offer the readings as options.
+- **The request contradicts an agreed decision or brings back something that was cut.** Say
+  which decision, and ask whether it is changed. "Yes, change it" is then a new decision.
+
+Do not ask what you can settle yourself, and do not ask whether to go ahead. Three questions
+are many. When you cannot ask, plan the reading you would have recommended, and say in your
+reply what you assumed.
+
+### Record what changes the design
+
+A request that changes the game as agreed (a new enemy, a rule that is different, a level
+more, something that was cut and is now in) goes into `GAME.md` with `design-record`
+**before** you plan it: the new thing under "The game, as agreed" or under "In", by name, and
+an entry in `DECISIONS.md` that says what the user asked for and when. A builder knows the
+game only from those files. A request that only tunes what is there ("the jump is higher")
+needs no entry.
+
+### Write only new items
+
+Kiln builds only items it has not seen:
 
 - **Add new items at the end. Never edit, reorder or remove an item that is there**, and never
-  reuse an id.
+  reuse an id, also not the id of an item of a change that was rolled back.
 - A change to something built before is a new item that says what to change: "The jump is
-  one tile higher" with `after` naming the item that made the jump.
+  one tile higher" with `after` naming the item that made the jump. Its spec says what is
+  there now and what it becomes, in numbers where there are any.
+- **A changed asset is a new item that supersedes the old one.** It is of the kind `art` or
+  `audio`, names the file it replaces, and says that the old file leaves the game. The old
+  item stays in the file as it is.
+- A new thing that needs art gets what the first plan gave such things: an item on a
+  placeholder shape first, then its art item, when the pipeline has the `art` kind.
+- Several changes in one request are several items, each with acceptance lines of its own.
+  End with an integration item when they touch each other.
 - Give the new items a milestone of their own, named for the request (`change-higher-jump`).
-- Several changes in one request are several items. End with an integration item when they
-  touch each other.
-- When the request changes the design (a new enemy, a rule that is different), record that in
-  `GAME.md` with `design-record` before you plan it. When it contradicts an agreed decision,
-  say so in your reply and plan what the user now asked for.
+- Every new item leaves the game running and able to be won and lost, as every item does.
 
-Check the file again with `check_items.gd`.
+Check the file again with `check_items.gd`. Your reply lists the new items by title, what you
+recorded in `GAME.md`, and anything of the request you did not plan and why.
 
 ## What not to do
 

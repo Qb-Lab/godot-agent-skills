@@ -13,6 +13,10 @@
 # first on placeholder shapes. The art and the sound come after it, generated
 # by Kiln's own tools and held to the look that was chosen.
 #
+# After the build the user asks for changes in plain words, at the build gate
+# or with Change in the composer (kiln-v3.md, phase 7). Each change runs the
+# plan step again in its change mode: it adds items, and only those are built.
+#
 # It needs a Kiln that knows `asks:` (a step whose session may ask the user
 # questions through the `ask_user` tool), `work:` (a step that is a list of
 # items planned during the run), `review:` with a kind's `capture:` and
@@ -104,6 +108,12 @@ steps:
     # scripts into the project's tools/ folder: the items below are checked
     # and photographed with two of them, and art is cut to the game with the
     # third.
+    #
+    # It runs again for every change the user asks for after the build, with
+    # the user's words ("Planning a change" in the skill). Then, and only then,
+    # it may ask: when a request can be read two ways, or contradicts a
+    # decision. The first plan asks nothing.
+    asks: true
     inputs:
       look: record the user's answer to "Which look?" in docs/design/ART-BIBLE.md first (the section "Record the look first" of the skill)
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
@@ -116,8 +126,9 @@ steps:
     name: Build the game
     work:
       items: .kiln/work/items.json
-      # A "Change something" answer at the gate runs the plan step again with
-      # the user's note: it adds items for the change, and only those are built.
+      # A "Change something" answer at the gate, and a message sent with Change
+      # in the composer, run the plan step again with the user's words: it adds
+      # items for the change, and only those are built.
       planner: plan
       # Every item is judged by a fresh session that did not build it. Sent
       # back twice at most; after that the item is set aside and the run goes on.
