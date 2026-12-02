@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-scene-files.py",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/guard-scene-files.sh",
             "timeout": 10
           }
         ]

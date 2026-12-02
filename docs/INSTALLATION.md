@@ -61,7 +61,7 @@ It backs up the existing settings file, is safe to re-run (previous entries from
 replaced, not duplicated), and leaves hooks registered by other packs on the same event alone —
 GodotPrompter's `SessionStart` entry survives.
 
-Requires `python3` and `bash`. All four hooks exit silently when the working directory is not a
+Requires Python 3 and `bash`. The hooks find Python as `python3`, `python` or `py -3` (`hooks/py.sh`), since on Windows `python3` is usually a stub that runs nothing. All four hooks exit silently when the working directory is not a
 Godot project, so they are harmless in a user-wide install.
 
 Confirm with `/hooks` in Claude Code after restarting.
@@ -125,7 +125,7 @@ should be working from an injected block that names your engine version. If not,
 
 ## Requirements
 
-- `bash` and `python3` for the hooks and install scripts
+- `bash` and Python 3 (`python3`, `python` or `py -3`) for the hooks and install scripts
 - Godot 4.x on PATH for the verification skills, or `GODOT_BIN` set to the binary path
 - GdUnit4 or GUT in the project for test runs (optional; `godot-verify` degrades to load and
   parse checks without them)

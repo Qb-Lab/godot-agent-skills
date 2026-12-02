@@ -25,9 +25,9 @@ the report says so.
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.py"
-python3 "$R" status && python3 "$R" list --needs-review
-python3 "$R" show <ID>                    # spec, files, decisions, history (incl. any FORCED gate)
+R="$SKILL_DIR/../art-direction/scripts/registry.sh"
+bash "$R" status && bash "$R" list --needs-review
+bash "$R" show <ID>                    # spec, files, decisions, history (incl. any FORCED gate)
 ```
 
 Then read: the bible sections the asset touches, its `spec_file`, the `DD-` entries it cites,
@@ -56,6 +56,7 @@ Rank by threat to the game, not by how many things you noticed.
 ## Tools
 
 - `python3 "$SKILL_DIR/scripts/inspect-gltf.py" <file.glb|.gltf> [--budget N] [--expect-height H]`
+  (on Windows `python` or `py -3`: `python3` is usually a stub there)
   — nodes with non-identity transforms, meshes with triangle counts and attribute presence
   (normals, UVs, tangents, skin), materials and textures, animations and durations, skin
   joint count, bounding box in metres, pivot offset from the floor, Godot import-hint
@@ -103,13 +104,86 @@ In-game feel of the throw arc — needs the user to run `props_test.tscn`.
 Then record it:
 
 ```bash
-python3 "$R" verdict ENV_PROP_DINING_CHAIR_01 fail --note "1 pivot at centre; 2 trimesh col on rigid body; 3 legs under DD-004 min"
+bash "$R" verdict ENV_PROP_DINING_CHAIR_01 fail --note "1 pivot at centre; 2 trimesh col on rigid body; 3 legs under DD-004 min"
 # or
-python3 "$R" verdict ENV_PROP_DINING_CHAIR_01 pass --note "inspected in file + engine load; in-game throw confirmed by user 2026-09-12"
+bash "$R" verdict ENV_PROP_DINING_CHAIR_01 pass --note "inspected in file + engine load; in-game throw confirmed by user 2026-09-12"
 ```
 
 Say what is genuinely right, specifically — it tells the builder what not to touch. Do not
 pad a good asset with soft concerns to look thorough; if it passes, it passes.
+
+## When Kiln asks for the review
+
+In a Kiln run an `art` work item is reviewed by a session Kiln opens for it. Its brief starts
+with "Review", gives the item's spec and acceptance lines, lists what changed and the pictures
+to look at, and names a verdict file. Then three things differ from the above:
+
+- **The verdict goes into that file**, `.kiln/work/<item id>/review.json`, as JSON and nothing
+  else. Kiln reads it and nothing else of what you say:
+
+  ```json
+  {
+    "verdict": "rework",
+    "notes": "1 [blocking] pivot at mesh centre, not floor: bbox min.y = -0.45 m, every placement floats; re-export with the origin at the base. 2 [polish] legs 4 cm against the 7 to 9 cm rule of DD-004. Triangle count and material remap are right: leave them.",
+    "failed": ["The chair stands on the floor of the test scene"]
+  }
+  ```
+
+  `verdict` is `"pass"` (your VALIDATED) or `"rework"` (your REWORK). `notes` is the ranked
+  findings of the report, blocking first, and what is right and must not be touched; a
+  `rework` needs them. `failed` is the acceptance lines of the brief that are not met, copied
+  as written.
+- **You write nothing else.** Kiln refuses a write anywhere but that folder, so do not run
+  `registry.sh verdict`, and do not save the report as a file: the notes are the report. The
+  builder that takes the item back records your verdict in the registry.
+- **The acceptance lines of the brief come first.** Review against them, then against the
+  bible and the spec as above. A blocking finding the lines do not name still fails the item
+  when the game will hit it; say which rule it breaks.
+
+Human calls stay human here too: a line about taste that you cannot check is named in the
+notes and left out of `failed`.
+
+### A generated 2D asset: judge it where the game shows it
+
+A picture made by a generator is nearly always handsome on its own. What goes wrong is that
+it does not belong: to the direction, to the assets beside it, or to the size the game draws
+it at. So do not judge the raw picture, and do not judge the asset alone. Look at these, in
+this order, and read each one before you read any prompt or code:
+
+1. **The pictures of the running game** the brief lists (`shots/shot-*.png`). The asset is
+   judged here, at the size the game draws it, against the background it stands on. Find it
+   first. If you cannot find it at a glance, or cannot tell what it is, that is the finding:
+   an enemy that reads as scenery fails however well it is painted.
+2. **The board**, `.kiln/work/<item id>/board.png`, when the brief lists it: the new asset
+   first, then approved assets of the same game, all at game size on grey. Compare the new one
+   to its neighbours, one rule at a time: outline (colour, weight, there or not), palette (does
+   it use the bible's colours, is it lighter or more saturated than the rest), the direction
+   of the light, how much detail there is for its size, and its scale against the player. One
+   asset with a black outline among plum ones is a `rework` with that sentence in the notes.
+   No board is not a failure by itself: compare in the game's pictures instead, and say so.
+3. **`docs/design/ART-BIBLE.md`**: the approved direction and its style line, and the list
+   under "Assets". The approved concept picture it names is the target the whole set is held
+   to; open it.
+4. **The `.gen.json` beside the raw picture** (under `art/source/`): the prompt must start
+   with the bible's style line, word for word. A prompt without it is a finding even when the
+   picture looks right, because the next one will not.
+
+Then the things a generated asset gets wrong that a picture shows:
+
+- **Cut wrong.** A tile whose top is another tile's bottom, a sprite with a slice of its
+  neighbour beside it, a frame whose ear is cut off, a part missing from a cutout character.
+- **Not on the ground.** Feet above or inside the surface: the collision is not where the
+  atlas's `surface` says, or the sprite's offset is not at its feet.
+- **Stretched or scaled in the scene.** Soft or blocky against its neighbours. The asset is
+  cut to its size by `tools/kiln_art.gd`; a `scale` on its node is a finding.
+- **A seam.** A line every tile across the ground, a background that jumps where it repeats.
+- **Motion** (a character): in the three pictures the pose should differ. A cutout whose parts
+  have come apart, or a sheet that slides without moving its legs, shows in them.
+- **The placeholder is still there**, or the thing plays differently than before: art changes
+  what is drawn, not where the collision is.
+
+A character's cutout is stiffer than a drawn animation and its limbs do not bend. That is the
+method's known price and not a finding; parts that do not meet are.
 
 ## Taste, approvals, and the bible itself
 

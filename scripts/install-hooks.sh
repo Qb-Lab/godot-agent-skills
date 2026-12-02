@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="${1:-$PWD/.claude/settings.json}"
 mkdir -p "$(dirname "$TARGET")"
 
-python3 - "$ROOT" "$TARGET" <<'PY'
+"$ROOT/hooks/py.sh" - "$ROOT" "$TARGET" <<'PY'
 import json, os, sys, shutil
 
 root, target = sys.argv[1], sys.argv[2]

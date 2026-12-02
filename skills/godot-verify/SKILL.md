@@ -39,7 +39,7 @@ Once per checkout, and after adding assets. On builds without `--import`, use
 The cheapest check, and the one that catches broken scene files:
 
 ```bash
-godot --headless --path . --quit ; echo "exit: $?"
+godot --headless --path . --quit
 ```
 
 ## Level 2: does the script parse?

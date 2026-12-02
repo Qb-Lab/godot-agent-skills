@@ -35,6 +35,18 @@ Image generation depends on what the host session exposes — an MCP tool, an AP
 configured, or nothing. Check the tools available; never assume, never pretend. Record the
 answer in `PRODUCTION.md → Direction & constraints → Tools available`.
 
+**In a Kiln step that generates, the tool is `mcp__kiln__generate_image`.** It takes a
+`prompt` (at most 4,000 characters; it has no separate negative prompt, so what is forbidden
+goes at the end of the prompt as "No …"), a `path` inside the project ending `.png`, a `size`
+(`square`, `wide` for a 3:2 screen, `tall`), `transparent`, `quality` (`low`, `medium`,
+`high`) and up to four `references`, pictures of the project it is shown. Kiln calls the
+service, writes the picture, and writes `<name>.gen.json` beside it with the prompt, the
+service, the model and the cost: that file is the generation record, and there is no seed.
+Each call costs money against a budget the run has, and the answer says how much is used. In
+Kiln's look step the five pictures go to `docs/design/concepts/a.png` to `e.png`, not to
+`art/concepts/visual-target/`, and the step's own section in `SKILL.md` says what else is
+different there. A later round can pass the pictures it refines as `references`.
+
 If no image generation is available: say so in one line and offer the two honest
 substitutes — the user enables a tool and you continue; or you write the five **prompt
 packages** (scene brief + direction block + negative prompt, ready to paste) and the user
@@ -140,12 +152,12 @@ and its generation metadata — tool, model, full prompt, negative prompt, seed,
 image — so any concept can be reproduced, iterated, or proven rejected next month:
 
 ```bash
-R="$SKILL_DIR/scripts/registry.py"
-python3 "$R" add CONCEPT_VISUAL_R1_A --type concept --phase 0 --name "R1 A — Stylised Low-Poly Horror" \
+R="$SKILL_DIR/scripts/registry.sh"
+bash "$R" add CONCEPT_VISUAL_R1_A --type concept --phase 0 --name "R1 A — Stylised Low-Poly Horror" \
         --purpose "Visual-target candidate, round 1" --spec-field direction="stylised low-poly, …" \
         --spec-field scene="dining room / chair swing / stalker at door" --decision DD-002
-python3 "$R" set CONCEPT_VISUAL_R1_A CONCEPT --note "generated"
-python3 "$R" file CONCEPT_VISUAL_R1_A art/concepts/visual-target/r1_a_stylised-low-poly.png --kind concept \
+bash "$R" set CONCEPT_VISUAL_R1_A CONCEPT --note "generated"
+bash "$R" file CONCEPT_VISUAL_R1_A art/concepts/visual-target/r1_a_stylised-low-poly.png --kind concept \
         --tool "<tool>" --model "<model>" --prompt "…" --negative-prompt "…" --seed 184223
 ```
 
@@ -202,11 +214,11 @@ in `depends_on` (that is a *build* dependency, and a parent that is later reject
 show the child as blocked):
 
 ```bash
-python3 "$R" add CONCEPT_VISUAL_R2_A --type concept --phase 0 --name "R2 A — B lighting + D characters" \
+bash "$R" add CONCEPT_VISUAL_R2_A --type concept --phase 0 --name "R2 A — B lighting + D characters" \
         --spec-field borrowed="lighting: CONCEPT_VISUAL_R1_B; character proportions: CONCEPT_VISUAL_R1_D; environment: approved direction" \
         --spec-field scene="<same scene brief>"
-python3 "$R" supersede CONCEPT_VISUAL_R1_B CONCEPT_VISUAL_R2_A --note "folded into R2 A (lighting)"
-python3 "$R" supersede CONCEPT_VISUAL_R1_D CONCEPT_VISUAL_R2_A --note "folded into R2 A (characters)"
+bash "$R" supersede CONCEPT_VISUAL_R1_B CONCEPT_VISUAL_R2_A --note "folded into R2 A (lighting)"
+bash "$R" supersede CONCEPT_VISUAL_R1_D CONCEPT_VISUAL_R2_A --note "folded into R2 A (characters)"
 ```
 
 Parents the user drew from are `SUPERSEDED` by the refined entry (their `superseded_by`

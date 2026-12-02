@@ -32,7 +32,7 @@ exists:
 3. `docs/design/PRODUCTION.md` — phases, current phase, reusable systems.
 4. `docs/design/DECISIONS.md` — skim the titles; read any `DD-` entry you are about to
    touch. Rejected alternatives stay rejected unless their revisit condition is met.
-5. The registry: `python3 "$SKILL_DIR/scripts/registry.py" status` — what exists, what
+5. The registry: `bash "$SKILL_DIR/scripts/registry.sh" status` — what exists, what
    awaits approval, what is in rework, which phase is open. (`SKILL_DIR` is the directory
    holding this file; never hard-code an install path.)
 
@@ -182,6 +182,58 @@ exists. The full procedure is `references/concept-exploration.md`; the rules tha
   exploration* section points at the approved image, and the sections the image settles go
   to `APPROVED`. A later session must know which concept won, which lost and why, and what
   was borrowed from where — from files, not memory.
+
+## In a Kiln look step
+
+Kiln's `game-mvp` pipeline runs this skill as one step, between the scope and the plan: the
+game is agreed in `GAME.md`, nothing is built, and the step ends at a gate that shows the
+user five pictures and asks "Which look?". It is the whole of this skill made short. The
+session has two tools of Kiln's: `ask_user` and `generate_image`.
+
+1. **Orient from `GAME.md`.** The camera, the player, the enemies, the mood and the levels are
+   settled there. Do not ask for any of it again. If `GAME.md` has no agreed scope, stop.
+2. **Ask at most three questions**, each through `ask_user` and never in plain text: one
+   question per call, two to four options, the one you recommend marked, one line of why in
+   the question. Ask only what changes all five pictures and what `GAME.md` leaves open: what
+   the look must make the player feel, a look the user already has in mind or wants to avoid,
+   how much detail they want to pay for. A user who answered a mood question in the interview
+   is not asked again. If nothing is open, ask nothing.
+3. **Fix the scene and choose the five directions**, as in `references/concept-exploration.md`
+   (sections 1 and 2): one moment of play from the game's loop, at the game's own camera, the
+   same in all five; five directions a 2D game in Godot can be built in with generated
+   pictures, one of them your recommendation, one past what the user asked for.
+4. **Write a style line for each direction**: one paragraph a generator can be given at the
+   start of every later prompt (style and medium; outline; palette; shapes; camera and light;
+   then what is forbidden: text, watermark, border, the styles this is not). The style line
+   is what the whole game's art is made from, so it is worth more care than the picture.
+5. **Generate the five pictures** with `generate_image`: `size: wide`, `quality: medium`, the
+   prompt being the direction's style line, then the scene, then "a screenshot of the game
+   being played, no text, no HUD". Write them to `docs/design/concepts/a.png` to `e.png`.
+   One call each. Look at each one: a picture that shows another moment than the others, or a
+   poster instead of the game, is made once more; a picture you merely like less is not.
+6. **Write `docs/design/ART-BIBLE.md`** from `references/art-bible-template.md`, short: the
+   sections a 2D game needs (visual direction, camera and scale with the sizes in pixels from
+   `GAME.md`, shape language, colour, naming and files) and, under *Visual concept
+   exploration*, the five candidates as a table: letter, name, style line, its picture, what
+   it is good and bad at for this game, and what it costs to produce. Status `EXPLORING`:
+   **no direction is approved by you.** Say which you recommend and why, in one sentence.
+   The scene brief goes there too, so a later round shows the same moment.
+7. **End your reply** with the five names by letter, one line each, and the recommendation.
+   The gate then shows the pictures and the user answers A, B, C, D or E. The next session
+   (the plan step) writes that choice into the bible as the approved direction, with its
+   style line under *Visual direction* as "Style line".
+
+**When the step runs again** because the user answered "Another round" with a note ("B's light
+with D's shapes", "all too dark"): keep the scene, read the bible's table, and make the round
+the note asks for, as section 5 of the reference says. Write the new candidates over the
+letters they replace, leave the pictures the user did not object to as they are, and update
+the table so that every letter says what it now is. Five files, always the ones on the table.
+
+In this step there is no registry, no `PRODUCTION.md` and no asset list: the plan step cuts
+the game into items, and the `.gen.json` Kiln writes beside each picture holds its prompt,
+service, model and cost. If the session has no `generate_image` tool, say so and write the
+five prompts into the bible's table instead of pictures; the gate will then show nothing, and
+the user chooses from the words.
 
 ## What this skill writes
 

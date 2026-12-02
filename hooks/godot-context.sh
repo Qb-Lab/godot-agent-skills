@@ -27,7 +27,7 @@ VERSION="$(grep -m1 '^config/features' "$ROOT/project.godot" 2>/dev/null \
 : "${VERSION:=unknown}"
 
 SID="$(printf '%s' "$payload" \
-       | python3 -c 'import json,sys;print(json.load(sys.stdin).get("session_id","x"))' 2>/dev/null || echo x)"
+       | "$(dirname "${BASH_SOURCE[0]}")/py.sh" -c 'import json,sys;print(json.load(sys.stdin).get("session_id","x"))' 2>/dev/null || echo x)"
 STATE="${TMPDIR:-/tmp}/godot-agent-skills-$SID.seen"
 
 if [ -f "$STATE" ]; then

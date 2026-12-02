@@ -55,13 +55,14 @@ they exit silently rather than blocking work.
 | `grill-me` | Stress-test a design, then decide it — pickable options with a recommendation |
 | `build-loop` | One change per verification cycle, so failures stay attributable |
 | `session-handoff` | Compact state snapshot for resuming later |
-| `scope-control` | The producer who says no — MVP triage, prototype-first, the infrastructure trap |
+| `scope-control` | The producer who says no — MVP triage, prototype-first, the complete MVP, the infrastructure trap |
 | `design-record` | Durable vision, pillars, and decision log, so rejected ideas stay rejected |
 
 ### Design — game design judgment
 
 | Skill | Purpose |
 |---|---|
+| `game-interview` | A described 2D game to a buildable design: asks only what the description left open, one question at a time with a recommended answer, then writes `GAME.md` |
 | `game-feel-review` | Input buffering, coyote time, hitstop, camera, response curves |
 | `loop-and-economy` | Core loop, sources/sinks, progression pacing, dominant strategies |
 | `streamability` | Clip potential, unscripted stories, and whether multiplayer earns its cost |
@@ -96,8 +97,10 @@ taste stays a human call.
 | Skill | Purpose |
 |---|---|
 | `art-direction` | The design-side `grill-me`: one decision at a time, taught before asked, options with tradeoffs and a recommendation — then five curated visual-concept images of one gameplay moment to compare and refine before the Art Bible locks — producing the Art Bible, the production plan, and buildable asset specs |
-| `asset-builder` | Executes approved asset work by the right method — blockout before beauty, shader not texture, kit not thirty walls — and leaves it game-ready in Godot with its state recorded |
+| `asset-builder` | Executes approved asset work by the right method — blockout before beauty, shader not texture, kit not thirty walls — and leaves it game-ready in Godot with its state recorded. For a 2D game's own art it has pictures made with Kiln's `generate_image` and cuts them to the game by the methods that were tried and held (`references/generated-2d.md`): single sprites, a tile atlas sliced by content, a cutout character moved by code, mirrored backgrounds |
 | `godot-world` | A small outdoor world by script: noise terrain with collision, scattered foliage, water, and lighting presets, saved as a scene with a screenshot for approval. Blockout scenery, not a terrain system; the screenshot needs a display |
+| `game-director` | The whole first version of a 2D game as work items, each small enough for one session to build and one reviewer to judge, core loop first on placeholder shapes; written to `.kiln/work/items.json` for Kiln to build one at a time. Art and sound items come after the core loop, each naming the placeholder it replaces. In change mode it plans what the user asked to have changed as new items, records what changes the design, and asks when a request is unclear or contradicts a decision. Carries Kiln's play-check and capture scripts, and `kiln_art.gd`, which turns a generated picture into what the game draws |
+| `work-review` | The judge of a built code or level item: looks at the pictures Kiln took, reads what changed, runs the game without changing it, and writes a pass or rework verdict with notes a builder can act on |
 | `asset-review` | The separated judge: inspects the real files and scenes against concept, Art Bible, spec, budgets, and Godot practice; the only thing that marks an asset VALIDATED |
 | `steam-store-assets` | Capsule, logo, trailer, screenshots and store GIFs — produced as candidates, judged on the thumbnail ladder rather than at full size, captured deterministically in Godot |
 
@@ -211,7 +214,7 @@ cd path/to/your-game
 ```
 
 Idempotent, and it merges alongside hooks other packs registered on the same event — it will
-not clobber GodotPrompter's `SessionStart` entry. Claude Code only; `bash` and `python3`
+not clobber GodotPrompter's `SessionStart` entry. Claude Code only; `bash` and Python 3 (found as `python3`, `python` or `py -3`: see `hooks/py.sh`)
 required. Read `hooks/` first: two of them can block your work.
 
 Or take both halves as a Claude Code plugin, which picks up skills and `hooks/hooks.json`
