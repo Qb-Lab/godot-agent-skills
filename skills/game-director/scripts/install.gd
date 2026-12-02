@@ -1,15 +1,16 @@
 extends SceneTree
 ## Copies Kiln's scripts that sit beside this file into the game project:
 ## res://tools/kiln_playcheck.gd and res://tools/kiln_capture.gd, which check
-## and photograph every work item, and res://tools/kiln_art.gd, which turns a
-## generated picture into what the game draws. Run
+## and photograph every work item, res://tools/kiln_art.gd, which turns a
+## generated picture into what the game draws, and res://tools/kiln_export.gd,
+## which packs and checks the exported game. Run
 ## it from the project folder, by this file's full path:
 ##
 ##   "$GODOT_BIN" --headless --path . --script "<folder of the SKILL.md>/scripts/install.gd"
 ##
 ## It overwrites the copies, which are never edited, and touches nothing else.
 
-const FILES := ["kiln_playcheck.gd", "kiln_capture.gd", "kiln_art.gd"]
+const FILES := ["kiln_playcheck.gd", "kiln_capture.gd", "kiln_art.gd", "kiln_export.gd"]
 
 
 func _init() -> void:

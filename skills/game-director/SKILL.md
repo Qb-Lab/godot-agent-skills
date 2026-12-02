@@ -65,14 +65,14 @@ record and no art to plan.
 
 Kiln checks every item by running the game, and takes the reviewer's pictures by running it
 in a window. Both are scripts that sit beside this file, in `scripts/`, with a third that
-turns a generated picture into what the game draws. One command copies them into the
-project's `tools/` folder:
+turns a generated picture into what the game draws and a fourth that checks the exported
+game. One command copies them into the project's `tools/` folder:
 
 ```bash
 "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
 ```
 
-It prints `INSTALL kiln tools: 3 scripts -> tools`. If the folder has no `project.godot` yet,
+It prints `INSTALL kiln tools: 4 scripts -> tools`. If the folder has no `project.godot` yet,
 write a minimal one with your file tools first (`config_version=5`, an `[application]`
 section with `config/name`); the first item gives the project its main scene.
 
@@ -86,6 +86,9 @@ section with `config/name`); the first item gives the project its main scene.
 - `tools/kiln_art.gd` is for the builders of `art` items: it trims a sprite, slices a tile
   atlas by where its rows are, cuts a sprite sheet or a parts picture apart, and mirrors a
   background. You do not run it.
+- `tools/kiln_export.gd` is for the export step, after the build: it packs the exported
+  Windows program into a zip and starts it once by itself. You do not run it, and you plan
+  no item for the export: it is a step of its own (`game-export`).
 
 ## Step 2: cut the game into items
 
