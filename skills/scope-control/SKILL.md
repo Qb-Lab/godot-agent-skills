@@ -29,7 +29,7 @@ redirect the energy at the loop.
 
 The prototype-first rule answers "is this fun?". A different question is sometimes the one
 asked: the user has described a game and wants **a first version to play**, start to finish.
-That is what Kiln's `game-mvp` pipeline asks for. The answer to it is not a prototype, a
+That is what Anticrunch's `game-mvp` pipeline asks for. The answer to it is not a prototype, a
 mini game or one slice of a game, and it is not the whole game either. It is the smallest
 game that is **complete**:
 

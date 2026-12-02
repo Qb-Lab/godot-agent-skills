@@ -91,7 +91,7 @@ table; the calls that come up most:
 | a reaction, a death, breathing, look-at | **procedural or physics animation** in code, or a shader |
 | a generic barrel, crate, rock, tree | a **CC0/purchased base** (record the licence) + the master material |
 | a hero face, a signature creature's final look | a **spec for a human artist**, if the plan budgets one |
-| a 2D game's sprites, tiles, characters, backgrounds | **generated pictures**, cut to the game by `tools/kiln_art.gd` — `references/generated-2d.md` |
+| a 2D game's sprites, tiles, characters, backgrounds | **generated pictures**, cut to the game by `tools/anticrunch_art.gd` — `references/generated-2d.md` |
 
 When the better method differs from what the user asked for, say so once with the cost
 difference, then build what they choose.
@@ -123,7 +123,7 @@ because the geometry "seems fine".
   gameplay actually requires — a decorative vase needs no physics body.
 - **Reproducibility.** Every generated concept or texture records its tool, model, prompt,
   negative prompt, seed, and reference input on the file entry (`registry.py file … --tool
-  … --prompt … --seed …`). A picture made with Kiln's `generate_image` has all of that in the
+  … --prompt … --seed …`). A picture made with Anticrunch's `generate_image` has all of that in the
   `.gen.json` beside it: keep that file with the raw picture and name it in the entry. Every CC0/purchased asset records source and licence in a note.
 - **Variants and replacements.** A variant ("broken chair") is a new entry that
   `depends_on` the original and is listed in its `variants`. A replacement ("v2 with
@@ -138,17 +138,17 @@ because the geometry "seems fine".
   systems` and `registry.py list --type kit|material|shader`. Build the system when the
   plan names it and this asset is its first real use; do not invent a system without one.
 
-## In a Kiln art item
+## In an Anticrunch art item
 
-When the brief is a work item of a Kiln run ("What to build", acceptance lines, "Build this
+When the brief is a work item of an Anticrunch run ("What to build", acceptance lines, "Build this
 item and nothing else"), four things differ from the above:
 
 - **The item is the spec.** Its words and acceptance lines say what to make and which
   placeholder it replaces. The direction is the approved one in `docs/design/ART-BIBLE.md`,
   with its style line. If the bible has no approved direction, stop and say so: there is
   nothing to build to.
-- **Pictures are made with `mcp__kiln__generate_image`** and cut to the game with
-  `tools/kiln_art.gd`, by the method for the asset's kind in `references/generated-2d.md`.
+- **Pictures are made with `mcp__anticrunch__generate_image`** and cut to the game with
+  `tools/anticrunch_art.gd`, by the method for the asset's kind in `references/generated-2d.md`.
   Read it first. The run has a budget in calls and dollars, and every answer says how much
   is used: make a picture again only when it fails a rule you can name (the wrong number of
   parts, an atlas that is not made of tiles), never to see whether it comes out nicer. When
@@ -158,10 +158,10 @@ item and nothing else"), four things differ from the above:
   running: the item's check plays it, and the reviewer judges the asset in the pictures of
   the running game, at the size the game draws it.
 - **Leave the reviewer a board**: the new asset beside its approved neighbours, at game size,
-  as `.kiln/work/<item id>/board.png` (the `board` mode of `kiln_art.gd`; the new asset
+  as `.anticrunch/work/<item id>/board.png` (the `board` mode of `anticrunch_art.gd`; the new asset
   first). `asset-review` compares them there.
 
-**The registry is used when the project has one** (`docs/design/asset-registry.json`). A Kiln
+**The registry is used when the project has one** (`docs/design/asset-registry.json`). An Anticrunch
 run that went from the look step straight to the plan has none: then do not make one. The
 item, the `.gen.json` beside each picture, and a line per asset under "Assets" in
 `docs/design/ART-BIBLE.md` (what it is, its file, its size in the game, the item that made
@@ -178,10 +178,10 @@ bash "$R" review ID request --note "what to look at"        # at a human checkpo
 bash "$R" validate
 ```
 
-**In a Kiln work item that was sent back**, the brief ends with "Sent back by the reviewer"
+**In an Anticrunch work item that was sent back**, the brief ends with "Sent back by the reviewer"
 and the reviewer's notes. Change what the notes name and leave alone what they say is right.
 In a project with a registry, the reviewer could not write it, so record its verdict
-first, from `.kiln/work/<item id>/review.json`: `bash "$R" verdict ID fail --note "<its notes>"`.
+first, from `.anticrunch/work/<item id>/review.json`: `bash "$R" verdict ID fail --note "<its notes>"`.
 After a `pass` nothing sends the item back, and the next art item's builder records it the same
 way (`verdict ID pass`) for any asset whose verdict file says `pass` and whose entry does not.
 

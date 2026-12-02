@@ -112,14 +112,14 @@ bash "$R" verdict ENV_PROP_DINING_CHAIR_01 pass --note "inspected in file + engi
 Say what is genuinely right, specifically — it tells the builder what not to touch. Do not
 pad a good asset with soft concerns to look thorough; if it passes, it passes.
 
-## When Kiln asks for the review
+## When Anticrunch asks for the review
 
-In a Kiln run an `art` work item is reviewed by a session Kiln opens for it. Its brief starts
+In an Anticrunch run an `art` work item is reviewed by a session Anticrunch opens for it. Its brief starts
 with "Review", gives the item's spec and acceptance lines, lists what changed and the pictures
 to look at, and names a verdict file. Then three things differ from the above:
 
-- **The verdict goes into that file**, `.kiln/work/<item id>/review.json`, as JSON and nothing
-  else. Kiln reads it and nothing else of what you say:
+- **The verdict goes into that file**, `.anticrunch/work/<item id>/review.json`, as JSON and nothing
+  else. Anticrunch reads it and nothing else of what you say:
 
   ```json
   {
@@ -133,7 +133,7 @@ to look at, and names a verdict file. Then three things differ from the above:
   findings of the report, blocking first, and what is right and must not be touched; a
   `rework` needs them. `failed` is the acceptance lines of the brief that are not met, copied
   as written.
-- **You write nothing else.** Kiln refuses a write anywhere but that folder, so do not run
+- **You write nothing else.** Anticrunch refuses a write anywhere but that folder, so do not run
   `registry.sh verdict`, and do not save the report as a file: the notes are the report. The
   builder that takes the item back records your verdict in the registry.
 - **The acceptance lines of the brief come first.** Review against them, then against the
@@ -154,7 +154,7 @@ this order, and read each one before you read any prompt or code:
    judged here, at the size the game draws it, against the background it stands on. Find it
    first. If you cannot find it at a glance, or cannot tell what it is, that is the finding:
    an enemy that reads as scenery fails however well it is painted.
-2. **The board**, `.kiln/work/<item id>/board.png`, when the brief lists it: the new asset
+2. **The board**, `.anticrunch/work/<item id>/board.png`, when the brief lists it: the new asset
    first, then approved assets of the same game, all at game size on grey. Compare the new one
    to its neighbours, one rule at a time: outline (colour, weight, there or not), palette (does
    it use the bible's colours, is it lighter or more saturated than the rest), the direction
@@ -175,7 +175,7 @@ Then the things a generated asset gets wrong that a picture shows:
 - **Not on the ground.** Feet above or inside the surface: the collision is not where the
   atlas's `surface` says, or the sprite's offset is not at its feet.
 - **Stretched or scaled in the scene.** Soft or blocky against its neighbours. The asset is
-  cut to its size by `tools/kiln_art.gd`; a `scale` on its node is a finding.
+  cut to its size by `tools/anticrunch_art.gd`; a `scale` on its node is a finding.
 - **A seam.** A line every tile across the ground, a background that jumps where it repeats.
 - **Motion** (a character): in the three pictures the pose should differ. A cutout whose parts
   have come apart, or a sheet that slides without moving its legs, shows in them.

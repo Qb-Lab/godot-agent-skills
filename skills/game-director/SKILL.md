@@ -1,6 +1,6 @@
 ---
 name: game-director
-description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .kiln/work/items.json for Kiln to build one item at a time. Use when a Kiln pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user asked for a change to the built game, at the build gate or in the composer, and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
+description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .anticrunch/work/items.json for Anticrunch to build one item at a time. Use when an Anticrunch pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user asked for a change to the built game, at the build gate or in the composer, and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
 category: production
 ---
 
@@ -12,7 +12,7 @@ unsaid. This skill is the one session that sees the whole game and builds none o
 the agreed MVP into **work items**, each one a thing a fresh session can build in one go and a
 second fresh session can judge by looking.
 
-The plan is a file, `.kiln/work/items.json`. Kiln reads it, turns each item into a step of
+The plan is a file, `.anticrunch/work/items.json`. Anticrunch reads it, turns each item into a step of
 its own, and for each one: opens a builder session that knows only the state files and the
 item's own words, runs the item's check, takes pictures, and hands the item to a reviewer
 that did not build it. So everything a builder and a reviewer need is in the item. They
@@ -34,7 +34,7 @@ Read, in this order:
    "Inputs"). An item of any other kind fails the whole file. Plan only work those kinds can
    do: when there is no `art` or `audio` kind, plan no art and no sound, and say so in your
    reply.
-5. **`.kiln/work/items.json`**, if it is there. Then this is not the first plan: go to
+5. **`.anticrunch/work/items.json`**, if it is there. Then this is not the first plan: go to
    [Planning a change](#planning-a-change).
 
 If `GAME.md` has no agreed scope, stop and say so. Do not invent one.
@@ -61,9 +61,9 @@ Change nothing else in the bible. If the bible is `EXPLORING` and there is no an
 direction the bible recommends as not yet approved. If there is no bible, there is no look to
 record and no art to plan.
 
-## Step 1: put Kiln's scripts into the project
+## Step 1: put Anticrunch's scripts into the project
 
-Kiln checks every item by running the game, and takes the reviewer's pictures by running it
+Anticrunch checks every item by running the game, and takes the reviewer's pictures by running it
 in a window. Both are scripts that sit beside this file, in `scripts/`, with a third that
 turns a generated picture into what the game draws. One command copies them into the
 project's `tools/` folder:
@@ -72,18 +72,18 @@ project's `tools/` folder:
 "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
 ```
 
-It prints `INSTALL kiln tools: 3 scripts -> tools`. If the folder has no `project.godot` yet,
+It prints `INSTALL anticrunch tools: 3 scripts -> tools`. If the folder has no `project.godot` yet,
 write a minimal one with your file tools first (`config_version=5`, an `[application]`
 section with `config/name`); the first item gives the project its main scene.
 
-- `tools/kiln_playcheck.gd` plays the main scene for twenty seconds with scripted input and
+- `tools/anticrunch_playcheck.gd` plays the main scene for twenty seconds with scripted input and
   fails on a scene that does not load or on any script error. It is every item's check, so
   **every item must leave the game running**, the first one included.
-- `tools/kiln_capture.gd` runs a scene in a window, presses the game's input actions in
-  turn, and saves three pictures to `.kiln/work/<item id>/shots/`. It shows the main scene
-  unless the item's builder writes `.kiln/work/<item id>/capture.json` (see the top of the
+- `tools/anticrunch_capture.gd` runs a scene in a window, presses the game's input actions in
+  turn, and saves three pictures to `.anticrunch/work/<item id>/shots/`. It shows the main scene
+  unless the item's builder writes `.anticrunch/work/<item id>/capture.json` (see the top of the
   script for its three keys).
-- `tools/kiln_art.gd` is for the builders of `art` items: it trims a sprite, slices a tile
+- `tools/anticrunch_art.gd` is for the builders of `art` items: it trims a sprite, slices a tile
   atlas by where its rows are, cuts a sprite sheet or a parts picture apart, and mirrors a
   background. You do not run it.
 
@@ -97,7 +97,7 @@ none. The test: can you write three to six acceptance lines that a person could 
 three screenshots and a twenty-second run? If you need fifteen lines, it is several items. If
 you can only write "it works", you do not know what the item is yet.
 
-A complete small 2D game is usually **15 to 40 items**. Kiln takes at most 80.
+A complete small 2D game is usually **15 to 40 items**. Anticrunch takes at most 80.
 
 ### The order
 
@@ -150,7 +150,7 @@ names the placeholder it replaces. Never plan them into the core loop. See
 }
 ```
 
-| Field | Rule (Kiln refuses the whole file on any breach) |
+| Field | Rule (Anticrunch refuses the whole file on any breach) |
 |---|---|
 | `id` | Lower-case letters, digits and dashes. Unique. It names the item's folder, so keep it short. |
 | `title` | What exists when the item is done. At most 120 characters. |
@@ -177,7 +177,7 @@ Each line must be checkable from a picture, from the run, or from the files:
 - Useless: "The jump feels good", "The code is clean", "It works". A reviewer can only guess
   at these, and a guess either passes everything or nothing.
 
-**`after`** is for a real dependency: this item cannot be built without that one. Kiln sets
+**`after`** is for a real dependency: this item cannot be built without that one. Anticrunch sets
 an item aside when a reviewer does not pass it in its rounds, and every item that names it in
 `after` goes with it. So do not chain everything to everything: an item that only comes later
 in the order needs no `after`.
@@ -238,15 +238,15 @@ row for each of the four sounds", "`player.gd` plays the jump sound where the ju
 
 ## Step 3: write the file and check it
 
-Write `.kiln/work/items.json` with your file tools, as `{ "items": [ ... ] }`, the items in
-build order. Then check it with the rules Kiln will apply:
+Write `.anticrunch/work/items.json` with your file tools, as `{ "items": [ ... ] }`, the items in
+build order. Then check it with the rules Anticrunch will apply:
 
 ```bash
-"$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/check_items.gd" -- .kiln/work/items.json code,level
+"$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/check_items.gd" -- .anticrunch/work/items.json code,level
 ```
 
 The last argument is the kinds from your brief, with commas. It prints every problem at once,
-or `ITEMS ok: 23 items`. Fix what it reports and run it again. A file Kiln cannot use fails
+or `ITEMS ok: 23 items`. Fix what it reports and run it again. A file Anticrunch cannot use fails
 the build step before anything is built.
 
 Then read the list once more as its reviewer would:
@@ -268,8 +268,8 @@ in the chat.
 
 The user has played what was built and asks for something else, in their own words. Your
 brief then has a section **"The change asked for"** with those words, and
-`.kiln/work/items.json` is there with the items built so far. This is change mode. You plan
-the change and nothing else: the look is recorded, and Kiln's scripts are in `tools/`, so
+`.anticrunch/work/items.json` is there with the items built so far. This is change mode. You plan
+the change and nothing else: the look is recorded, and Anticrunch's scripts are in `tools/`, so
 skip both.
 
 ### Read first
@@ -278,7 +278,7 @@ skip both.
    jump higher and add a second enemy that flies" is two).
 2. **`docs/design/GAME.md`** and **`docs/design/DECISIONS.md`**: what was agreed, and what
    was cut and why. A request can ask for something that was cut.
-3. **`.kiln/work/items.json`**: every item so far, with its id. You name them in `after`, and
+3. **`.anticrunch/work/items.json`**: every item so far, with its id. You name them in `after`, and
    you must not repeat one.
 4. **What the game has**: the "Assets" list in `docs/design/ART-BIBLE.md` and
    `audio/AUDIO.md` when the request touches the look or the sound, and the asset registry
@@ -312,7 +312,7 @@ needs no entry.
 
 ### Write only new items
 
-Kiln builds only items it has not seen:
+Anticrunch builds only items it has not seen:
 
 - **Add new items at the end. Never edit, reorder or remove an item that is there**, and never
   reuse an id, also not the id of an item of a change that was rolled back.

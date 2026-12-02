@@ -1,11 +1,11 @@
 extends SceneTree
-## Checks a work items file by the rules Kiln applies when it reads it, and
+## Checks a work items file by the rules Anticrunch applies when it reads it, and
 ## prints every problem at once. Run it from the project folder:
 ##
-##   "$GODOT_BIN" --headless --path . --script "<folder of the SKILL.md>/scripts/check_items.gd" -- .kiln/work/items.json code,level
+##   "$GODOT_BIN" --headless --path . --script "<folder of the SKILL.md>/scripts/check_items.gd" -- .anticrunch/work/items.json code,level
 ##
 ## The first argument is the file, the second the kinds the pipeline's work
-## step builds, with commas. Exit 0 when Kiln can use the file, 1 when not.
+## step builds, with commas. Exit 0 when Anticrunch can use the file, 1 when not.
 
 const MAX_ITEMS := 80
 const MAX_SPEC := 4000
@@ -18,7 +18,7 @@ var _problems: PackedStringArray = []
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() < 2:
-		printerr("ITEMS: name the file and the kinds: ... -- .kiln/work/items.json code,level")
+		printerr("ITEMS: name the file and the kinds: ... -- .anticrunch/work/items.json code,level")
 		quit(1)
 		return
 	var kinds := args[1].split(",", false)

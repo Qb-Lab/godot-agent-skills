@@ -1,30 +1,30 @@
-# Kiln pipeline: from a described 2D game to a playable MVP.
+# Anticrunch pipeline: from a described 2D game to a playable MVP.
 #
-# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# Anticrunch (the studio's desktop agent) reads this file. Each step runs in a fresh
 # session that loads this whole repo as a plugin, starts with the named skill,
 # and knows the project only through the state files below.
 #
-# Five steps (Kiln's docs/plans/kiln-v3.md, phases 2 to 5): the interview, which
+# Five steps (Anticrunch's docs/plans/anticrunch-v3.md, phases 2 to 5): the interview, which
 # asks the user what the description left open; the scope gate, which proposes
 # the smallest complete game; the look, which shows five concept pictures of
 # one moment of play and asks which the game is to look like; the plan, which
 # cuts the game into work items; and the build, which builds them one at a
 # time, each judged by a reviewer that did not build it. The core loop is built
 # first on placeholder shapes. The art and the sound come after it, generated
-# by Kiln's own tools and held to the look that was chosen.
+# by Anticrunch's own tools and held to the look that was chosen.
 #
 # After the build the user asks for changes in plain words, at the build gate
-# or with Change in the composer (kiln-v3.md, phase 7). Each change runs the
+# or with Change in the composer (anticrunch-v3.md, phase 7). Each change runs the
 # plan step again in its change mode: it adds items, and only those are built.
 #
-# It needs a Kiln that knows `asks:` (a step whose session may ask the user
+# It needs an Anticrunch that knows `asks:` (a step whose session may ask the user
 # questions through the `ask_user` tool), `work:` (a step that is a list of
 # items planned during the run), `review:` with a kind's `capture:` and
 # `shows:` (every item reviewed, with pictures), and `generates:` with the
 # tools `image`, `sound` and `music` (a session that may have a picture, a
 # sound or a piece of music made and written into the project; the keys are
-# in Kiln's Settings, under Generators, and never reach a session). An older
-# Kiln refuses the file.
+# in Anticrunch's Settings, under Generators, and never reach a session). An older
+# Anticrunch refuses the file.
 #
 # It takes its sound skills from art-agent-skills, which must be installed
 # beside this repo, and they need ffmpeg.
@@ -89,7 +89,7 @@ steps:
     asks: true
     generates: [image]
     inputs:
-      mode: the section "In a Kiln look step" of the skill
+      mode: the section "In an Anticrunch look step" of the skill
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
       pictures: five, of one moment of play, written to docs/design/concepts/a.png to e.png
       output: write docs/design/ART-BIBLE.md with the five candidates and a style line for each, none approved
@@ -104,7 +104,7 @@ steps:
     name: Plan the build
     skill: game-director
     # One session sees the whole game and builds none of it. It first writes
-    # the user's choice of look into the art bible. It also copies Kiln's
+    # the user's choice of look into the art bible. It also copies Anticrunch's
     # scripts into the project's tools/ folder: the items below are checked
     # and photographed with two of them, and art is cut to the game with the
     # third.
@@ -119,13 +119,13 @@ steps:
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
       kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable), art (generated pictures put into the game in place of a placeholder), audio (generated sound effects and music, put into the game)
       art: plan the core loop on placeholder shapes, one colour per role. Art and sound items come after it, each naming the placeholder it replaces
-      output: write the items to .kiln/work/items.json and check them with check_items.gd, kinds code,level,art,audio
-    done: { file: .kiln/work/items.json }
+      output: write the items to .anticrunch/work/items.json and check them with check_items.gd, kinds code,level,art,audio
+    done: { file: .anticrunch/work/items.json }
 
   - id: build
     name: Build the game
     work:
-      items: .kiln/work/items.json
+      items: .anticrunch/work/items.json
       # A "Change something" answer at the gate, and a message sent with Change
       # in the composer, run the plan step again with the user's words: it adds
       # items for the change, and only those are built.
@@ -135,21 +135,21 @@ steps:
       review: { skill: work-review, rounds: 2 }
       kinds:
         # An item is done when the game plays for twenty seconds of game time
-        # with scripted input and no script error. Kiln then runs the game in a
+        # with scripted input and no script error. Anticrunch then runs the game in a
         # window and takes three pictures of it for the reviewer. `<item>` is
         # the item's id.
         code:
           skill: build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
-          capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
-          shows: ['.kiln/work/<item>/shots/*.png']
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
+          shows: ['.anticrunch/work/<item>/shots/*.png']
         level:
           skill: build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
-          capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
-          shows: ['.kiln/work/<item>/shots/*.png']
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
+          shows: ['.anticrunch/work/<item>/shots/*.png']
         # An art item has its pictures made with generate_image, cuts them to
-        # the game's sizes with tools/kiln_art.gd, and puts them into the game
+        # the game's sizes with tools/anticrunch_art.gd, and puts them into the game
         # in place of a placeholder. So it is checked and photographed as a
         # code item is: the game must still play, and the asset is judged in
         # the pictures of the running game. The builder also leaves board.png,
@@ -158,9 +158,9 @@ steps:
         art:
           skill: asset-builder
           generates: [image]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
-          capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
-          shows: ['.kiln/work/<item>/shots/*.png', '.kiln/work/<item>/board.png']
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
+          shows: ['.anticrunch/work/<item>/shots/*.png', '.anticrunch/work/<item>/board.png']
           review: asset-review
         # A sound item has its sounds and music made with generate_sound and
         # generate_music, trims and levels them with ffmpeg, and plays them
@@ -172,7 +172,7 @@ steps:
         audio:
           skill: art-agent-skills/sound-design
           generates: [sound, music]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
+          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
     gate:
       question: Play the game. Is this the MVP?
       options: [Yes, { label: Change something, then: redo }]

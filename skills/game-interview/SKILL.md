@@ -1,6 +1,6 @@
 ---
 name: game-interview
-description: Turn a short description of a 2D game into a design that can be built, by asking the user only what the description left open — camera, controls, what the player does, enemies and hazards, how to win and lose, how many levels, progression, mood, music — one question at a time, each with options and a recommended answer, at most twelve, then writing it all into docs/design/GAME.md. Use when the user describes a game and wants it built, says "make me a game about", "build this game", "interview me about my game" or "ask me what you need to know"; when a Kiln pipeline's interview step starts; or when a build is about to begin from a brief that leaves the camera, the controls or the win condition unsaid.
+description: Turn a short description of a 2D game into a design that can be built, by asking the user only what the description left open — camera, controls, what the player does, enemies and hazards, how to win and lose, how many levels, progression, mood, music — one question at a time, each with options and a recommended answer, at most twelve, then writing it all into docs/design/GAME.md. Use when the user describes a game and wants it built, says "make me a game about", "build this game", "interview me about my game" or "ask me what you need to know"; when an Anticrunch pipeline's interview step starts; or when a build is about to begin from a brief that leaves the camera, the controls or the win condition unsaid.
 category: design
 ---
 
@@ -45,7 +45,7 @@ asking for a genre label gets a word, not a decision.
 
 Read, in this order:
 
-1. **The brief**: what the user wrote. In a Kiln run it is under "What the user asked for".
+1. **The brief**: what the user wrote. In an Anticrunch run it is under "What the user asked for".
 2. **`docs/design/GAME.md` and `docs/design/DECISIONS.md`**, if they exist: a project that
    already has a record is not interviewed from the start. Ask only about what the record and
    the brief together still leave open.
@@ -68,11 +68,11 @@ questionnaire this skill exists to prevent.
 
 ## Step 2 — ask, one question at a time
 
-**How to ask.** In a Kiln step that may ask, the session has the tool `ask_user` (it is called
-as `mcp__kiln__ask_user`). Every question goes through it, one question per call, and you
+**How to ask.** In an Anticrunch step that may ask, the session has the tool `ask_user` (it is called
+as `mcp__anticrunch__ask_user`). Every question goes through it, one question per call, and you
 wait for the answer before the next. Never put a question in plain text there, and never ask
 several at once: the user answers on a card with buttons, and a paragraph of five questions
-has no buttons. Outside Kiln, where that tool does not exist, ask in plain text in the same
+has no buttons. Outside Anticrunch, where that tool does not exist, ask in plain text in the same
 shape, still one at a time.
 
 **The shape of a question.**

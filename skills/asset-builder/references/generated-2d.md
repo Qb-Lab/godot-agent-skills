@@ -1,7 +1,7 @@
 # Generated 2D art — the methods that were tried and held
 
 One screen of a 2D game was made this way in December 2026 and a person said it looked like a
-game (Kiln's `docs/plans/kiln-v3-look-proof.md`): thirteen pictures from OpenAI GPT Image, one
+game (Anticrunch's `docs/plans/anticrunch-v3-look-proof.md`): thirteen pictures from OpenAI GPT Image, one
 call each, none made twice. What follows is what worked there, by kind of asset. Every prompt
 below is one that was used; change the subject, keep the wording about layout.
 
@@ -9,13 +9,13 @@ Two things are true of every generated picture and decide everything else:
 
 1. **It is never on the grid it was asked for.** Rows drift, a frame pokes into its neighbour,
    a "seamless" edge has a seam. So no picture goes into the game as it came back, except a
-   single sprite after trimming. `tools/kiln_art.gd` does the cutting, by where the pixels are.
+   single sprite after trimming. `tools/anticrunch_art.gd` does the cutting, by where the pixels are.
 2. **Each picture is fine and the set drifts.** What holds a set together is one style line in
    every prompt, and approved pictures passed as references.
 
 ## The tool
 
-In a Kiln step or work item that generates, the session has `mcp__kiln__generate_image`. Kiln
+In an Anticrunch step or work item that generates, the session has `mcp__anticrunch__generate_image`. Anticrunch
 calls the service and writes the file; the session never has a key.
 
 | Field | What it takes |
@@ -32,12 +32,12 @@ service, the model and the cost. That file is the record of how the picture was 
 write the prompt down a second time. The answer gives the cost and how much of the run's
 budget is used, in calls and in dollars. **When it says the budget is used up, stop
 generating:** finish the item with what there is, keep the placeholder for what is missing,
-and say so in the handoff. A path in `.git` or `.kiln` is refused.
+and say so in the handoff. A path in `.git` or `.anticrunch` is refused.
 
 **When the session has no such tool** (a plain task, another host, Codex): check what the
 session does have, as `production-methods.md` says. With nothing, write the prompts as a
 package (`art/source/<asset>/PROMPTS.md`: style line, prompt, size, transparency, where each
-result goes and which `kiln_art.gd` command follows), keep the placeholder in the game, leave
+result goes and which `anticrunch_art.gd` command follows), keep the placeholder in the game, leave
 the registry entry at `PLANNED`, and say that a person or a later run has to make the pictures.
 Never draw a stand-in and call it the asset.
 
@@ -83,10 +83,10 @@ imports none of them); what the game draws goes under `assets/`. Run the tool fr
 folder:
 
 ```bash
-"$GODOT_BIN" --headless --path . --script res://tools/kiln_art.gd -- <mode> <paths> [key=value ...]
+"$GODOT_BIN" --headless --path . --script res://tools/anticrunch_art.gd -- <mode> <paths> [key=value ...]
 ```
 
-If `tools/kiln_art.gd` is not in the project, the plan step has not run here: copy it with
+If `tools/anticrunch_art.gd` is not in the project, the plan step has not run here: copy it with
 `"$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/../game-director/scripts/install.gd"`.
 After writing pictures under `assets/`, run `"$GODOT_BIN" --headless --path . --import` before
 anything loads them.
@@ -103,7 +103,7 @@ The best results, usable as they are after trimming. `square`, `transparent: tru
 > whole in frame, standing upright.
 
 ```bash
-... kiln_art.gd -- trim art/source/enemy/enemy.png assets/enemies/beetle.png height=80
+... anticrunch_art.gd -- trim art/source/enemy/enemy.png assets/enemies/beetle.png height=80
 ```
 
 `height` is the height the game draws it at, in pixels: decide it from the tile size and the
@@ -133,7 +133,7 @@ four rows: the surface and the earth below it as one block, the platform, the de
 what each band is, from the top:
 
 ```bash
-... kiln_art.gd -- atlas art/source/tiles/atlas.png assets/tiles/ground.png bands=2,top,bottom tile=64
+... anticrunch_art.gd -- atlas art/source/tiles/atlas.png assets/tiles/ground.png bands=2,top,bottom tile=64
 ```
 
 A number is that many rows of tiles filling the band; `top` is one row hanging from the top of
@@ -162,7 +162,7 @@ drawn animation and limbs do not bend: that is the price.
 > cover it. All five drawn to the same scale, as if taken off one character.
 
 ```bash
-... kiln_art.gd -- parts art/source/player/parts.png assets/player/parts names=head,torso,arm,leg,tail rows=2,3 scale=0.4
+... anticrunch_art.gd -- parts art/source/player/parts.png assets/player/parts names=head,torso,arm,leg,tail rows=2,3 scale=0.4
 ```
 
 `names` are the parts in reading order, `rows` how many lie in each row. Choose `scale` so that
@@ -188,7 +188,7 @@ action is a new generation that must match. It looks richer than the cutout.
 > left to right and top to bottom. Row 4: a jump in 4 frames: crouch, rising, peak, falling.
 
 ```bash
-... kiln_art.gd -- sheet art/source/player/sheet.png assets/player/sheet.png height=140 air=4
+... anticrunch_art.gd -- sheet art/source/player/sheet.png assets/player/sheet.png height=140 air=4
 ```
 
 It cuts each cell's own drawing out, drops what pokes in from a neighbour, and stands every
@@ -213,7 +213,7 @@ image, which joins at both ends:
 > so that most of it stays empty. No characters.
 
 ```bash
-... kiln_art.gd -- mirror art/source/bg/far.png assets/bg/far.png height=720
+... anticrunch_art.gd -- mirror art/source/bg/far.png assets/bg/far.png height=720
 ```
 
 `height` is the window's height. The result is twice as wide as the picture: that width is the
@@ -228,16 +228,16 @@ use a real font file, and generate only icons, as single sprites.
 
 ## Before the item is handed in
 
-- Every picture in the game came through `kiln_art.gd` or is a trimmed single sprite, at the
+- Every picture in the game came through `anticrunch_art.gd` or is a trimmed single sprite, at the
   size the game draws it. Nothing is scaled in the scene to make it fit.
 - The placeholder the item names is gone from the scene, and its collision is where it was:
   art changes what is drawn, not how the game plays.
 - For the reviewer, put the new asset beside its approved neighbours at game size:
 
   ```bash
-  ... kiln_art.gd -- board .kiln/work/<item id>/board.png assets/enemies/beetle.png assets/player/parts/head.png assets/tiles/ground.png
+  ... anticrunch_art.gd -- board .anticrunch/work/<item id>/board.png assets/enemies/beetle.png assets/player/parts/head.png assets/tiles/ground.png
   ```
 
-  The new asset first. In a Kiln art item the reviewer is shown that file with the pictures of
+  The new asset first. In an Anticrunch art item the reviewer is shown that file with the pictures of
   the running game.
 - The game still runs: `godot-verify`, and the item's own check.

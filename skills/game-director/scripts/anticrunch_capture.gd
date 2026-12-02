@@ -1,14 +1,14 @@
 extends SceneTree
 ## Takes the pictures a reviewer judges a work item by: it runs a scene in a
 ## window with scripted input and saves three pictures of it, spread over the
-## run, into .kiln/work/<item id>/shots/. Copied into the game project as
-## tools/kiln_capture.gd by the game-director skill; Kiln runs it after an
+## run, into .anticrunch/work/<item id>/shots/. Copied into the game project as
+## tools/anticrunch_capture.gd by the game-director skill; Anticrunch runs it after an
 ## item's check has passed.
 ##
-##   "$GODOT_BIN" --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item id>
+##   "$GODOT_BIN" --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item id>
 ##
 ## What it runs is the project's main scene, unless the item's builder wrote
-## .kiln/work/<item id>/capture.json to say otherwise:
+## .anticrunch/work/<item id>/capture.json to say otherwise:
 ##
 ##   { "scene": "res://levels/level_2.tscn", "seconds": 8, "press": ["move_right", "jump"] }
 ##
@@ -39,10 +39,10 @@ func _initialize() -> void:
 	if DisplayServer.get_name() == "headless":
 		return _fail("started with --headless, which draws nothing. Run it without.")
 	var args := OS.get_cmdline_user_args()
-	var item: String = args[0] if args.size() > 0 else OS.get_environment("KILN_ITEM")
+	var item: String = args[0] if args.size() > 0 else OS.get_environment("ANTICRUNCH_ITEM")
 	if item == "" or not item.is_valid_filename() or item.begins_with("."):
-		return _fail("name the item: ... --script res://tools/kiln_capture.gd -- <item id>")
-	var work := "res://.kiln/work/%s" % item
+		return _fail("name the item: ... --script res://tools/anticrunch_capture.gd -- <item id>")
+	var work := "res://.anticrunch/work/%s" % item
 	_dir = ProjectSettings.globalize_path(work + "/shots")
 	var wanted := _wanted(ProjectSettings.globalize_path(work + "/capture.json"))
 	var path := str(wanted.get("scene", ProjectSettings.get_setting("application/run/main_scene", "")))

@@ -1,6 +1,6 @@
 ---
 name: work-review
-description: Judge one built work item of a game against the item's own acceptance lines, as a reviewer that did not build it, by looking at the pictures Kiln took of the result, reading what changed, and running the game without changing it, then write a pass or rework verdict with notes a builder can act on to .kiln/work/<item id>/review.json. Use when Kiln opens a review of a code, level, sound or integration item; when a brief starts with "Review" and names a verdict file; or when the user asks for a second look at something an agent just built, whether an item is really done, or why a built feature does not match what was asked.
+description: Judge one built work item of a game against the item's own acceptance lines, as a reviewer that did not build it, by looking at the pictures Anticrunch took of the result, reading what changed, and running the game without changing it, then write a pass or rework verdict with notes a builder can act on to .anticrunch/work/<item id>/review.json. Use when Anticrunch opens a review of a code, level, sound or integration item; when a brief starts with "Review" and names a verdict file; or when the user asks for a second look at something an agent just built, whether an item is really done, or why a built feature does not match what was asked.
 category: production
 ---
 
@@ -23,7 +23,7 @@ Bible.
 
 ## The rule that is not yours to bend
 
-**You change nothing in the project.** You write one file, the verdict. Kiln refuses any
+**You change nothing in the project.** You write one file, the verdict. Anticrunch refuses any
 other write, and that is on purpose: a fix a reviewer makes is a change nobody reviewed. If
 the fix is one line and you can see it, write the line into your notes.
 
@@ -33,12 +33,12 @@ fine), no editing a scene "to see if it helps".
 
 ## What you are given
 
-Your brief from Kiln has four parts:
+Your brief from Anticrunch has four parts:
 
 - **What was to be built**: the item's spec and its acceptance lines. These lines are the
   whole contract. You hold the result to them and to nothing else.
 - **What changed**: the files added or changed while the item was built.
-- **Pictures**: screenshots Kiln took after the item's check passed, by running the game in
+- **Pictures**: screenshots Anticrunch took after the item's check passed, by running the game in
   a window with scripted input. Usually three: just after the start, in the middle, at the
   end. The scripted input holds the game's actions one after the other.
 - **Your verdict**: the path of the file to write, and which review this is.
@@ -69,7 +69,7 @@ For each line, find the evidence and name its kind:
 | A change over time ("the player moves right") | Two pictures that differ in that way |
 | A rule ("touching the spike reloads the level") | A picture that shows the outcome, or the code path read end to end: the signal, what it is connected to, what that does |
 | A file or a structure ("level_2.tscn is loaded after level 1") | The file, read |
-| The run ("no script error") | Already proved by Kiln's check; or run it yourself, below |
+| The run ("no script error") | Already proved by Anticrunch's check; or run it yourself, below |
 
 A line is **met** when you have evidence of the right kind. It is **not met** when the
 evidence shows otherwise, **or when there is none**: something that must be seen and is in
@@ -82,7 +82,7 @@ reach, and read the whole path, not the function name.
 ### 3. Read what changed
 
 Read the files your brief lists under "What changed". `git status` and `git diff` show the
-same change against the checkpoint Kiln took before the item was built; a new file shows in
+same change against the checkpoint Anticrunch took before the item was built; a new file shows in
 `git status` only, so read it whole. You are looking for three things only:
 
 - **The item's lines, in the code**: is the rule really there, or is the picture a lucky
@@ -101,8 +101,8 @@ is a reason for `rework`, and none of it belongs in the notes.
 You may run the game. These change nothing that matters and are allowed:
 
 ```bash
-"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd
-"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd -- res://levels/level_2.tscn
+"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
+"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd -- res://levels/level_2.tscn
 ```
 
 The second form plays one scene. A scene that the main scene never reaches can break without
@@ -156,7 +156,7 @@ Not a reason for `rework`:
 - **Your doubt about the feel.** Whether the jump is fun is the user's to say, when they
   play it.
 
-Write the file your brief names, `.kiln/work/<item id>/review.json`, as JSON and nothing
+Write the file your brief names, `.anticrunch/work/<item id>/review.json`, as JSON and nothing
 else:
 
 ```json
@@ -202,5 +202,5 @@ the notes for the user as well as a builder: they are what the user reads at the
   that can be, and say in the notes which line you left out and why. Do not fail an item for
   the planner's vague line.
 
-Then end your turn. Kiln reads the file; your reply in the chat is for the user and can be
+Then end your turn. Anticrunch reads the file; your reply in the chat is for the user and can be
 two lines.

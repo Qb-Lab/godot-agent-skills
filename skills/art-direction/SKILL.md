@@ -183,12 +183,12 @@ exists. The full procedure is `references/concept-exploration.md`; the rules tha
   to `APPROVED`. A later session must know which concept won, which lost and why, and what
   was borrowed from where — from files, not memory.
 
-## In a Kiln look step
+## In an Anticrunch look step
 
-Kiln's `game-mvp` pipeline runs this skill as one step, between the scope and the plan: the
+Anticrunch's `game-mvp` pipeline runs this skill as one step, between the scope and the plan: the
 game is agreed in `GAME.md`, nothing is built, and the step ends at a gate that shows the
 user five pictures and asks "Which look?". It is the whole of this skill made short. The
-session has two tools of Kiln's: `ask_user` and `generate_image`.
+session has two tools of Anticrunch's: `ask_user` and `generate_image`.
 
 1. **Orient from `GAME.md`.** The camera, the player, the enemies, the mood and the levels are
    settled there. Do not ask for any of it again. If `GAME.md` has no agreed scope, stop.
@@ -230,7 +230,7 @@ letters they replace, leave the pictures the user did not object to as they are,
 the table so that every letter says what it now is. Five files, always the ones on the table.
 
 In this step there is no registry, no `PRODUCTION.md` and no asset list: the plan step cuts
-the game into items, and the `.gen.json` Kiln writes beside each picture holds its prompt,
+the game into items, and the `.gen.json` Anticrunch writes beside each picture holds its prompt,
 service, model and cost. If the session has no `generate_image` tool, say so and write the
 five prompts into the bible's table instead of pictures; the gate will then show nothing, and
 the user chooses from the words.

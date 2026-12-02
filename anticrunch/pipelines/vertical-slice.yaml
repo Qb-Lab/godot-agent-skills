@@ -1,6 +1,6 @@
-# Kiln pipeline: from a game idea to a playtested prototype.
+# Anticrunch pipeline: from a game idea to a playtested prototype.
 #
-# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# Anticrunch (the studio's desktop agent) reads this file. Each step runs in a fresh
 # session that loads this whole repo as a plugin, starts with the named skill,
 # and knows the project only through the state files below. The order is this
 # pack's greenlight pipeline (see skills/using-godot-skills):
