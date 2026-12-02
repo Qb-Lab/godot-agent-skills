@@ -130,7 +130,7 @@ run with `godot --headless --path . -s res://tools/blockout_dining_room.gd`, cal
 at the end. Then, always:
 
 ```bash
-godot --headless --path . --import && godot --headless --path . --quit ; echo "exit: $?"
+godot --headless --path . --import && godot --headless --path . --quit
 ```
 
 2D blockouts use `ColorRect`/`Polygon2D` + `CollisionShape2D` on `StaticBody2D`/`RigidBody2D`,
