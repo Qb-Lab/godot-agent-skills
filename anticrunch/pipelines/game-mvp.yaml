@@ -60,6 +60,7 @@ state:
 steps:
   - id: interview
     name: Interview
+    crew: director
     skill: game-interview
     # The session asks through ask_user, one question at a time, and only what
     # the brief left open. The answers must end up in the file below: the next
@@ -71,6 +72,7 @@ steps:
 
   - id: scope
     name: MVP scope
+    crew: director
     skill: scope-control
     inputs:
       game: docs/design/GAME.md
@@ -84,6 +86,7 @@ steps:
 
   - id: look
     name: The look
+    crew: artist
     skill: art-direction
     # The look is chosen from pictures before anything is built. The session
     # asks at most three questions, has five pictures made of the same moment
@@ -107,6 +110,7 @@ steps:
 
   - id: plan
     name: Plan the build
+    crew: director
     skill: game-director
     # One session sees the whole game and builds none of it. It first writes
     # the user's choice of look into the art bible. It also copies Kiln's
@@ -185,6 +189,7 @@ steps:
 
   - id: export
     name: Export for Windows
+    crew: builder
     skill: game-export
     # The game the user said yes to, as one Windows program and a zip of it.
     # The check starts the exported program by itself, without Godot and

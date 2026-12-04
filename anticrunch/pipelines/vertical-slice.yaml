@@ -31,6 +31,7 @@ state:
 steps:
   - id: market
     name: Market scan
+    crew: director
     skill: market-scan
     # market-scan writes no file of its own, and the next step's fresh session
     # needs the brief: the input names where it goes.
@@ -40,6 +41,7 @@ steps:
 
   - id: concept
     name: Concept verdict
+    crew: director
     skill: concept-eval
     inputs:
       brief: docs/design/MARKET.md
@@ -51,6 +53,7 @@ steps:
 
   - id: scope
     name: MVP scope
+    crew: director
     skill: scope-control
     gate:
       question: Is this the MVP you want to build?
@@ -59,6 +62,7 @@ steps:
 
   - id: loop
     name: Core loop design
+    crew: director
     skill: loop-and-economy
     inputs:
       output: record the core loop and economy in docs/design/GAME.md with design-record
@@ -66,6 +70,7 @@ steps:
 
   - id: plan
     name: Prototype plan
+    crew: director
     skill: write-plan
     inputs:
       feature: the smallest prototype that tests the core loop, on blockouts
@@ -77,6 +82,7 @@ steps:
 
   - id: prototype
     name: Build the prototype
+    crew: builder
     skill: build-loop
     inputs:
       plan: docs/plans/prototype.md
@@ -89,5 +95,6 @@ steps:
 
   - id: playtest
     name: Playtest review
+    crew: reviewer
     skill: playtest-review
     done: { file: docs/design/DECISIONS.md }
