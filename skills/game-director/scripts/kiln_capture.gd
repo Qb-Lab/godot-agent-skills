@@ -7,6 +7,15 @@ extends SceneTree
 ##
 ##   "$GODOT_BIN" --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item id>
 ##
+## With `frames` after the id it records play for a playtest instead: twelve
+## frames, evenly spread, into .kiln/work/<id>/frames/frame-NN.png, and
+## frames.txt beside them, one line per frame with its time and the action
+## held, so that the game's feel can be judged from them. The actions it holds
+## by default then leave out those that stop play (pause, menu, quit, back,
+## cancel, escape).
+##
+##   "$GODOT_BIN" --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- playtest-1 frames
+##
 ## What it runs is the project's main scene, unless the item's builder wrote
 ## .kiln/work/<item id>/capture.json to say otherwise:
 ##
@@ -20,10 +29,14 @@ extends SceneTree
 ## no picture exits with 1.
 
 const SHOTS := 3
+const FRAMES := 12
 const WARM_UP_SECONDS := 0.8
 const STEP_SECONDS := 0.5
 
 var _dir := ""
+var _frames := false
+var _shots := SHOTS
+var _log: PackedStringArray = []
 var _scene: Node = null
 var _seconds := 6.0
 var _played := 0.0
@@ -43,7 +56,9 @@ func _initialize() -> void:
 	if item == "" or not item.is_valid_filename() or item.begins_with("."):
 		return _fail("name the item: ... --script res://tools/kiln_capture.gd -- <item id>")
 	var work := "res://.kiln/work/%s" % item
-	_dir = ProjectSettings.globalize_path(work + "/shots")
+	_frames = args.size() > 1 and args[1] == "frames"
+	_shots = FRAMES if _frames else SHOTS
+	_dir = ProjectSettings.globalize_path(work + ("/frames" if _frames else "/shots"))
 	var wanted := _wanted(ProjectSettings.globalize_path(work + "/capture.json"))
 	var path := str(wanted.get("scene", ProjectSettings.get_setting("application/run/main_scene", "")))
 	if path == "":
@@ -57,18 +72,28 @@ func _initialize() -> void:
 			_press.append(StringName(str(action)))
 	if _press.is_empty():
 		for action in InputMap.get_actions():
-			if not str(action).begins_with("ui_"):
+			if not str(action).begins_with("ui_") and not (_frames and _leaves_play(str(action))):
 				_press.append(action)
 		_press.sort()
 	# Pictures of an earlier round are not this round's.
 	DirAccess.make_dir_recursive_absolute(_dir)
 	for file in DirAccess.get_files_at(_dir):
-		if file.ends_with(".png"):
+		if file.ends_with(".png") or file == "frames.txt":
 			DirAccess.remove_absolute(_dir.path_join(file))
 	_scene = packed.instantiate()
 	root.add_child(_scene)
 	current_scene = _scene
 	print("CAPTURE %s: %s for %.0f s" % [item, path, _seconds])
+
+
+## True for an action that takes the player out of play (a pause or a menu): a
+## playtest's frames are of the game being played, so it is not held unless
+## capture.json names it.
+func _leaves_play(action: String) -> bool:
+	for word in ["pause", "menu", "quit", "back", "cancel", "escape"]:
+		if word in action.to_lower():
+			return true
+	return false
 
 
 func _wanted(file: String) -> Dictionary:
@@ -89,16 +114,20 @@ func _process(delta: float) -> bool:
 	_played += delta
 	_hold(int(_played / STEP_SECONDS))
 	# The pictures are spread over the run: the first once the scene has settled, the last at its end.
-	var due := WARM_UP_SECONDS + (_seconds - WARM_UP_SECONDS) * float(_taken) / float(SHOTS - 1)
-	if _taken < SHOTS and _played >= due:
+	var due := WARM_UP_SECONDS + (_seconds - WARM_UP_SECONDS) * float(_taken) / float(_shots - 1)
+	if _taken < _shots and _played >= due:
 		_taken += 1
 		_shoot(_taken)
-	if _taken < SHOTS:
+	if _taken < _shots:
 		return false
 	_hold(-2)
 	if _saved == 0:
 		return _fail("no picture was saved: the scene drew nothing but one flat colour")
-	print("CAPTURE: %d of %d pictures saved" % [_saved, SHOTS])
+	if _frames:
+		var out := FileAccess.open(_dir.path_join("frames.txt"), FileAccess.WRITE)
+		if out:
+			out.store_string("\n".join(_log) + "\n")
+	print("CAPTURE: %d of %d pictures saved" % [_saved, _shots])
 	_done = true
 	quit(0)
 	return true
@@ -144,12 +173,14 @@ func _shoot(number: int) -> void:
 	if high - low < 0.05:
 		printerr("CAPTURE: picture %d is one flat colour, so nothing was drawn. Not saved." % number)
 		return
-	var file := _dir.path_join("shot-%d.png" % number)
+	var file := _dir.path_join(("frame-%02d.png" if _frames else "shot-%d.png") % number)
 	var saved := image.save_png(file)
 	if saved != OK:
 		printerr("CAPTURE: %s could not be written (%s)" % [file, error_string(saved)])
 		return
 	_saved += 1
+	var held := str(_held) if _held != &"" else "nothing"
+	_log.append("%s  %.2f s  holding %s" % [file.get_file(), _played, held])
 	print("CAPTURE: %d x %d at %.1f s -> %s" % [image.get_width(), image.get_height(), _played, file])
 
 

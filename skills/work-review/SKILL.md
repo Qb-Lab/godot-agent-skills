@@ -108,6 +108,41 @@ You may run the game. These change nothing that matters and are allowed:
 The second form plays one scene. A scene that the main scene never reaches can break without
 the item's check noticing: play it when the item made it.
 
+## The look
+
+When your brief has a section **The look**, the game has concepts the user approved
+(`art/concept/INDEX.md`, one picture per character, creature or prop) and, often, a file that
+says how the game looks (`docs/design/ART-BIBLE.md`). Then you also judge whether what this
+item made looks like them. Kiln lists every subject, those the item names or made first, and
+shows those first ones beside the pictures.
+
+1. Open the concept picture of every subject that is on screen in the pictures, and the look
+   the bible records as chosen (its approved concept picture and its style line).
+2. Compare only what this item made or changed to look like something: colour, shape,
+   proportion, a part missing or added, a style that does not belong (a black outline among
+   plum ones, a photo-real sword in a flat game). A coloured rectangle that the plan says a
+   later item replaces is a placeholder, not a mismatch, and so is what the item did not touch.
+3. Each mismatch a player would notice makes the verdict `rework`, and goes into `mismatches`
+   with the picture you saw it in, so the builder can open it:
+
+   ```json
+   "mismatches": [
+     {
+       "picture": ".kiln/work/hero-art/shots/shot-2.png",
+       "against": "art/concept/hero.png",
+       "what": "The cloak is blue; the concept has it red, to the knee. Recolour the cloak frames, leave the body."
+     }
+   ]
+   ```
+
+   `picture` is a path the brief listed (or a frame of it), `against` the concept or the bible
+   it differs from, `what` the difference and what it should be. A mismatch you cannot point
+   at in a picture is not one: say in the notes what would have shown it.
+
+A difference too small for a player to notice at the size the game draws it is not a finding.
+Faithful is the promise, not identical: a 2D game's sprite is the concept simplified to its
+size, and that is right.
+
 ## A sound item
 
 An `audio` item comes with no pictures: there is nothing to see, and you cannot hear. Nobody
@@ -149,7 +184,8 @@ the user." That sentence is true of every sound item and the user needs to read 
 Not a reason for `rework`:
 
 - **Placeholder looks.** Until the game has art, things are coloured rectangles. That is the
-  plan, not a defect, unless a line is about the look.
+  plan, not a defect, unless a line is about the look, or the item made the art and it does
+  not look like its concept ([The look](#the-look)).
 - **Something a later item will do.** If the spec says "not in this item", it is not in this
   item.
 - **A better design you can think of.** The user agreed the design. You check the build.
@@ -172,6 +208,9 @@ else:
 - `verdict`: `"pass"` or `"rework"`. Nothing else.
 - `failed`: the acceptance lines that are not met, **copied as written** in your brief.
   Empty for a `pass`.
+- `mismatches`: only when the brief has **The look**, and only for a `rework`: each way what
+  the item made does not look like its concept or the bible, by the picture it is seen in
+  ([The look](#the-look)). A `rework` with mismatches may leave `notes` short.
 - `notes`: for a `rework`, required, and written for a builder who cannot ask you anything:
   1. **What is wrong**, as you saw it, with the evidence ("in all three pictures").
   2. **Where**: the file, the node, the line when you know it.
