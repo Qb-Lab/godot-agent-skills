@@ -82,7 +82,9 @@ cutting it by hand. Godot must not import these pictures: `art/concept/` has a `
 
 On the subject's line of `art/concept/INDEX.md`, add `Turnaround: ` and the sheet's path in
 backticks, before "Made from it". Anticrunch reads it from there when a 3D model of the
-subject is asked for.
+subject is asked for (`generate_model` with `subject`): it looks for the views cut beside the
+sheet, `art/concept/<name>-views/front.png`, `left.png` and `back.png`, so cut them with the
+names above. A sheet that is not cut gives a model made from the concept alone.
 
 ## The concept index
 
