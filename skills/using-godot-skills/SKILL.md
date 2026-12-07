@@ -51,6 +51,7 @@ by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
 | Playtest feedback, "is it actually fun", reviewing a build against intent | `playtest-review` |
 | A decision made / overridden / rejected, "didn't we decide this already" | `design-record` |
 | How the game should look; art style, 2D/3D, camera, characters, monsters, environments, props, animation, shaders, VFX, UI direction; "design the first monster"; "what assets do we need"; "continue with the game design" | `art-direction` — the design-side `grill-me`; writes the Art Bible, production plan, and asset specs |
+| A turnaround, model sheet, "front side and back" of a character, creature or prop; before a 3D model of a subject; where approved concepts are kept (`art/concept/INDEX.md`) | `concept-turnaround` — three views from the approved concept, recorded on the subject's line of the concept index |
 | "Build it", "build phase N", "make the X", a variant, a cheaper version, any asset or placeholder to produce | `asset-builder` — reads the registry and Art Bible first; blockout before beauty |
 | Terrain, hills, a landscape, a forest, scattered trees or rocks, an outdoor level, a sky, a sun, fog, a time of day | `godot-world` � one script per world, built headless, with a screenshot to approve; blockout scenery only |
 | An agreed MVP scope to turn into a build; "plan the build", "break this down into tasks", a Kiln plan step | `game-director` — the whole game as work items in `.kiln/work/items.json`, core loop first; it plans and builds nothing |
