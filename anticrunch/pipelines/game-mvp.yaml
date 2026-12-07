@@ -24,7 +24,10 @@
 # It needs a Kiln that knows `asks:` (a step whose session may ask the user
 # questions through the `ask_user` tool), `work:` (a step that is a list of
 # items planned during the run), `review:` with a kind's `capture:` and
-# `shows:` (every item reviewed, with pictures), and `generates:` with the
+# `shows:` (every item reviewed, with pictures), `review:` with `look:` (the
+# reviewer holds the look to the art bible and to art/concept/INDEX.md),
+# `playtest:` (the game played and judged as a whole once every item has
+# ended, what it finds built as items), and `generates:` with the
 # tools `image`, `sound` and `music` (a session that may have a picture, a
 # sound or a piece of music made and written into the project; the keys are
 # in Kiln's Settings, under Generators, and never reach a session), and the
@@ -141,7 +144,19 @@ steps:
       planner: plan
       # Every item is judged by a fresh session that did not build it. Sent
       # back twice at most; after that the item is set aside and the run goes on.
-      review: { skill: work-review, rounds: 2 }
+      # The reviewer is also told the concepts of art/concept/INDEX.md and the
+      # art bible below, and sends back what does not look like them.
+      review: { skill: work-review, rounds: 2, look: docs/design/ART-BIBLE.md }
+      # Once every item of the build (or of a change) has ended, the game is
+      # recorded being played (twelve frames of scripted input, and a log of
+      # what was held) and a session that built none of it judges the feel:
+      # input buffering, coyote time, hit feedback, the camera, a sound on
+      # every action. What it finds, six at most, is built as code, level, art
+      # or audio items, each reviewed, before the gate below.
+      playtest:
+        skill: game-feel-review
+        capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> frames }
+        shows: ['.kiln/work/<item>/frames/*.png']
       kinds:
         # An item is done when the game plays for twenty seconds of game time
         # with scripted input and no script error. Kiln then runs the game in a

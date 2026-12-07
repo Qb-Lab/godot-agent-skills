@@ -140,6 +140,21 @@ to look at, and names a verdict file. Then three things differ from the above:
   bible and the spec as above. A blocking finding the lines do not name still fails the item
   when the game will hit it; say which rule it breaks.
 
+- **The look comes in the brief.** When it has a section **The look**, it lists the subjects of
+  `art/concept/INDEX.md`, the item's own first, with their concept pictures shown, and names
+  the bible. The item's subject must look like its concept: hold the asset in the game's
+  pictures to it, at game size, as in the list below. Every mismatch a player would notice is
+  blocking and goes into `mismatches`, with the picture it is seen in:
+
+  ```json
+  "mismatches": [
+    { "picture": ".kiln/work/hero-art/board.png", "against": "art/concept/hero.png", "what": "Helmet plume missing; the concept has a red plume as tall as the head." }
+  ]
+  ```
+
+  A concept with a turnaround (`Turnaround:` in its line) gives the side and back as well:
+  a back view in the game that contradicts it is a mismatch too.
+
 Human calls stay human here too: a line about taste that you cannot check is named in the
 notes and left out of `failed`.
 
