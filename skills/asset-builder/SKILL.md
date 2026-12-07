@@ -92,9 +92,36 @@ table; the calls that come up most:
 | a generic barrel, crate, rock, tree | a **CC0/purchased base** (record the licence) + the master material |
 | a hero face, a signature creature's final look | a **spec for a human artist**, if the plan budgets one |
 | a 2D game's sprites, tiles, characters, backgrounds | **generated pictures**, cut to the game by `tools/kiln_art.gd` — `references/generated-2d.md` |
+| a 3D game's character, creature or prop with an approved concept | a **generated 3D model** (`generate_model`), as a starting point — *Generated 3D models* below |
 
 When the better method differs from what the user asked for, say so once with the cost
 difference, then build what they choose.
+
+## Generated 3D models
+
+When the session has Anticrunch's `generate_model` tool, a character, creature or prop of a
+3D game can start from a generated model instead of a blockout's primitives or a purchased
+base. Ask for one when the subject has an **approved concept** on its line of
+`art/concept/INDEX.md` and the plan wants a real mesh of it, not to explore a look (that is
+pictures, which cost far less).
+
+- **Give `subject`**, the name on its index line. Anticrunch takes the concept as the front
+  view and, when the line names a turnaround sheet that has been cut into views
+  (`concept-turnaround`, "Cut it": `<name>-views/front.png`, `left.png`, `back.png`), the
+  other views too: a model made from the turnaround is far closer to the concept. Make and
+  cut the turnaround first for any subject that will be seen from behind.
+- **`path`** is a `.glb` under the project's models folder (`assets/models/<name>.glb`, or
+  where the project keeps them). The record beside it (`.gen.json`) names the views it was
+  made from and how Godot's import of it went: an import that printed errors means the file
+  is not used in a scene as it is.
+- **It is a starting point**: no rig, no animation, a guessed back, often too many
+  triangles and a scale of its own. Before it is game-ready: scale it to the game's units,
+  check its size against the camera, give it collision (a generated shape, or a simple
+  `-col` mesh), map or replace its materials by the bible, and walk the checklist of
+  `references/godot-integration.md` for its type. Say this to the user when you show it.
+- One model a subject: every call costs far more than a picture and takes minutes. Ask
+  again only for a fault you can name (a missing limb, the wrong design), with
+  `texture: "standard"` when the answer said it was too big.
 
 ## Blockout first
 
