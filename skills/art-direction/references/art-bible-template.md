@@ -61,6 +61,12 @@ Master materials and their parameters; trim sheet(s) and atlas plan; texture siz
 category; roughness/metallic conventions; how wear and damage are expressed (material
 parameter / decal / variant mesh).
 
+## Concepts of subjects
+The approved concept of every character, creature and prop: `art/concept/INDEX.md`, one line
+each (its picture, what it is, its turnaround, what was made from it). Every picture of a
+subject is made with its concept as a reference (`subject` in `generate_image`). Not repeated
+here: link the index from the sections below.
+
 ## Characters  [EXPLORING]
 Rules the player and NPCs obey: proportions, face rules, clothing complexity, how players
 tell each other apart, customisation scope. Point at `specs/CHAR_PLAYER_01.md` for detail.

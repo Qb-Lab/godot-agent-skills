@@ -25,7 +25,8 @@ calls the service and writes the file; the session never has a key.
 | `size` | `square` (1024 x 1024, the default), `wide` (1536 x 1024), `tall` (1024 x 1536). |
 | `transparent` | `true` for anything that is not a full background: real alpha comes back. |
 | `quality` | `medium` (the default, and what phase 1 used), `low` for a first look, `high` rarely. |
-| `references` | Up to 4 pictures of the project (`.png`, `.jpg`, `.webp`) the service is shown. |
+| `references` | Up to 4 pictures (`.png`, `.jpg`, `.webp`) the service is shown: pictures of the project, or a picture the user attached to the chat, by the path you were given (Anticrunch keeps a copy in `art/concept/` first and says where). |
+| `subject` | A subject of `art/concept/INDEX.md`: its concept is added to the references. Give it for every picture of a subject that has a concept. |
 
 Each call also writes `<path without .png>.gen.json` beside the picture: the prompt, the
 service, the model and the cost. That file is the record of how the picture was made; do not
@@ -64,6 +65,12 @@ For a transparent picture, end the prompt with "Transparent background." as well
 `transparent: true`.
 
 ## References
+
+Every picture of a character, creature or prop that has a line in `art/concept/INDEX.md` is
+made with `subject` set to its name: its approved concept is then always one of the references,
+without naming it, and its line gets the new file under "Made from it". That is the concept
+lock (`art-direction`): what keeps a subject looking like itself from the first sprite to the
+last. With `subject`, at most three other references.
 
 Pass approved pictures of the same game in `references` so that a set agrees: the approved
 concept picture for the first assets; after that the nearest approved neighbours (the player

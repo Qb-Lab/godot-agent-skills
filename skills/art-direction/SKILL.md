@@ -235,11 +235,39 @@ service, model and cost. If the session has no `generate_image` tool, say so and
 five prompts into the bible's table instead of pictures; the gate will then show nothing, and
 the user chooses from the words.
 
+## Concept lock — one canonical picture per subject
+
+Art cannot match a concept exactly; what keeps it close is passing the concept as a reference
+on **every** picture of that subject. So each character, creature or prop the user has
+approved gets one canonical picture in `art/concept/`, listed in `art/concept/INDEX.md`, and
+every later picture of it names it.
+
+- **A picture the user gave.** When the user attaches a picture of a subject ("make the hero
+  look like this"), it is the concept unless they say it is only a mood. Pass the path you
+  were given in `generate_image`'s `references`, with `subject` set to the subject's name:
+  Anticrunch keeps a copy in `art/concept/` and the answer says where. Use that path from then
+  on, never the attachment's.
+- **A picture agreed in the chat.** When the user approves a generated picture of one subject
+  (a character sheet, a creature design; not a scene of the five-concept round), copy it to
+  `art/concept/<name>.png` and point at it from there.
+- **Write its line** in `art/concept/INDEX.md` as soon as it is approved, in the format
+  `concept-turnaround` gives (name, file, what it is; `Made from it:` filled as assets are
+  made). Only approved concepts go there: the index is what everything later agrees with.
+- **Every later picture of a subject** passes `subject: <name>` to `generate_image`, which adds
+  its concept to the references. Say so in the asset's spec, so a fresh session does too.
+- **A subject that will be seen from several sides** (a 3D model, a character that turns)
+  gets a turnaround sheet next: `concept-turnaround`.
+
+The bible's *Characters*, *Creatures & enemies* and *Props* sections link the index instead
+of repeating its pictures.
+
 ## What this skill writes
 
 Direction lives in the bible; work lives in the plan; per-asset state lives in the registry;
 reasons live in the decision log. Never duplicate one into another — link.
 
+- **`art/concept/INDEX.md`** — the approved concept of each subject, one line each, and the
+  pictures themselves in `art/concept/` (*Concept lock* above). The bible links it.
 - **`docs/design/ART-BIBLE.md`** — the visual source of truth, one section per direction
   area, each with its lock level and the `DD-` ids behind it. Skeleton and guidance in
   `references/art-bible-template.md`. Later asset work must not contradict it silently.
