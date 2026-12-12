@@ -24,7 +24,7 @@ All in the game project, beside `design-record`'s files:
 | `docs/design/specs/<ID>.md` | `art-direction` | optional design page for hero assets |
 | `HANDOFF.md` | `session-handoff` | unchanged — the session snapshot |
 
-`skills/art-direction/scripts/registry.py` is the one tool. `status` orients a session in
+`skills/asset-builder/scripts/registry.py` is the one tool. `status` orients a session in
 fifteen lines; `list`, `show`, `deps` answer "what still needs building / what exists / what is
 approved / what was rejected / which version is authoritative / which files belong to it / what
 depends on it / which phase is incomplete". Every change appends to history; nothing is deleted.
@@ -69,7 +69,7 @@ says so and offers to produce it instead of asking the next question. It writes
 to this game, `DD-001…` in `DECISIONS.md`, and `registry.py init` + the Phase 0/1 entries.
 
 Once the main direction is PROVISIONAL and the bible draft exists, the next artifact is the
-**visual concept exploration** (`art-direction/references/concept-exploration.md`): the skill
+**visual concept exploration** (`art-direction/references/concept-exploration.md`, in `game-agent-skills`): the skill
 fixes one comparison scene from the loop — dining room, moonlight through the window, the
 player mid-swing with a chair, the stalker alert at the far door — names five curated
 directions and why each is worth testing for *this* game (say: Stylised Low-Poly Horror,

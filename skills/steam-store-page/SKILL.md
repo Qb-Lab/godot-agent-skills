@@ -62,7 +62,7 @@ A store page is downstream of the whole project. Read, in this order, whatever e
 3. `docs/design/ART-BIBLE.md` — the capsule and screenshots must look like the game, which
    means they obey the bible. `art-direction` owns that document; this skill consumes it.
 4. `docs/design/DECISIONS.md` — skim titles, read any `DD-` you are about to touch.
-5. The registry — `python3 "$SKILL_DIR/../art-direction/scripts/registry.py" status` — what
+5. The registry — `python3 "$SKILL_DIR/../asset-builder/scripts/registry.py" status` — what
    store assets exist, what awaits approval, what was rejected. (`SKILL_DIR` is the directory
    holding this file; never hard-code an install path.)
 6. The most recent market brief, if there is one. Differentiation, tags, and pricing all
@@ -194,7 +194,7 @@ decision log. Never duplicate one into another — link.
   output), `LOCKED` (published; changing it is a visible edit to a live page).
 - **The asset registry** — one entry per store asset to produce, via
   `registry.py add --type capsule|logo|trailer|screenshot|showcase`, each with a brief a fresh
-  session could build from. `art-direction/references/asset-registry.md` has the format and
+  session could build from. `asset-builder/references/asset-registry.md` has the format and
   the gates.
 - **`docs/design/DECISIONS.md`** — every call someone could re-propose (the capsule concept,
   the positioning line, the tag set, the date granularity, each override), as a
