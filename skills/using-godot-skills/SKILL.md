@@ -31,6 +31,15 @@ by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
 
 ## What this pack owns
 
+Sixteen of the skills in the table below live in the shared repo `game-agent-skills`, which
+must be installed beside this pack: `market-scan`, `concept-eval`, `scope-control`,
+`loop-and-economy`, `write-plan`, `build-loop`, `playtest-review`, `design-record`,
+`session-handoff`, `grill-me`, `game-interview`, `art-direction`, `concept-turnaround`,
+`asset-review`, `game-feel-review` and `work-review`. They name no engine. When one of them
+says to read the engine's notes, load this pack's `engine-notes` and read the file named
+after that skill. If a skill of the table cannot be found, the shared repo is not installed:
+say so rather than doing its job from memory.
+
 | The request involves | Load |
 |---|---|
 | Editing, repairing, or merging `.tscn` / `.tres`, or a broken `uid://` | `godot-scene-surgery` |
@@ -96,7 +105,7 @@ GAME.md → art-direction (discovery → decisions → ART-BIBLE.md + PRODUCTION
 
 State lives in the project, not the conversation: `ART-BIBLE.md` (direction, with lock
 levels), `PRODUCTION.md` (phases and reusable systems), `asset-registry.json` (per-asset
-status, files, approvals, history — read with `art-direction/scripts/registry.py status`),
+status, files, approvals, history — read with `asset-builder/scripts/registry.py status`),
 `DECISIONS.md` (`DD-` ids). A fresh session saying "continue with the game design" orients
 from those five files and recommends the next action. Blockouts are the prototype
 `scope-control` asks for; nothing past a blockout is polished before the loop is verified fun,

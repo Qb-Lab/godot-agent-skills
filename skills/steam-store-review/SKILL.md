@@ -29,7 +29,7 @@ conversation that would have caught the problem.
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.py"
+R="$SKILL_DIR/../asset-builder/scripts/registry.py"
 python3 "$R" status && python3 "$R" list --needs-review
 # Needs steam-store-assets installed; without it, resize by hand and still look at 184x69.
 python3 "$SKILL_DIR/../steam-store-assets/scripts/capsule-check.py" <capsule> --ladder

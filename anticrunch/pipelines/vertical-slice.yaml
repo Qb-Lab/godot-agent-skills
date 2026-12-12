@@ -14,6 +14,7 @@ id: vertical-slice
 name: Godot vertical slice
 engine: godot
 tools: [godot]
+requires: [game-agent-skills]
 
 state:
   # Inlined into every session. session-handoff owns the format.
@@ -32,7 +33,7 @@ steps:
   - id: market
     name: Market scan
     crew: director
-    skill: market-scan
+    skill: game-agent-skills/market-scan
     # market-scan writes no file of its own, and the next step's fresh session
     # needs the brief: the input names where it goes.
     inputs:
@@ -42,7 +43,7 @@ steps:
   - id: concept
     name: Concept verdict
     crew: director
-    skill: concept-eval
+    skill: game-agent-skills/concept-eval
     inputs:
       brief: docs/design/MARKET.md
       output: record the verdict, whatever it is, in docs/design/DECISIONS.md with design-record
@@ -54,7 +55,7 @@ steps:
   - id: scope
     name: MVP scope
     crew: director
-    skill: scope-control
+    skill: game-agent-skills/scope-control
     gate:
       question: Is this the MVP you want to build?
       options: [Yes, Revise]
@@ -63,7 +64,7 @@ steps:
   - id: loop
     name: Core loop design
     crew: director
-    skill: loop-and-economy
+    skill: game-agent-skills/loop-and-economy
     inputs:
       output: record the core loop and economy in docs/design/GAME.md with design-record
     done: { file: docs/design/GAME.md }
@@ -71,7 +72,7 @@ steps:
   - id: plan
     name: Prototype plan
     crew: director
-    skill: write-plan
+    skill: game-agent-skills/write-plan
     inputs:
       feature: the smallest prototype that tests the core loop, on blockouts
       output: docs/plans/prototype.md
@@ -83,7 +84,7 @@ steps:
   - id: prototype
     name: Build the prototype
     crew: builder
-    skill: build-loop
+    skill: game-agent-skills/build-loop
     inputs:
       plan: docs/plans/prototype.md
       verify: godot-verify after every change
@@ -96,5 +97,5 @@ steps:
   - id: playtest
     name: Playtest review
     crew: reviewer
-    skill: playtest-review
+    skill: game-agent-skills/playtest-review
     done: { file: docs/design/DECISIONS.md }

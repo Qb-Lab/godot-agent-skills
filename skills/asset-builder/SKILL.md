@@ -26,14 +26,14 @@ Read, every session, in this order — the registry is the memory, not the conve
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.sh"   # siblings in every layout
+R="$SKILL_DIR/scripts/registry.sh"
 bash "$R" status
 ```
 
 Then `docs/design/ART-BIBLE.md`, `docs/design/PRODUCTION.md` (current phase, reusable systems,
 production strategy table), and `registry.py show <ID>` for each asset in scope — plus its
 `spec_file` and the `DD-` entries it cites in `DECISIONS.md`. If `registry.py` is missing,
-`art-direction/references/asset-registry.md` documents the plain-JSON format; if the Art
+`references/asset-registry.md` documents the plain-JSON format; if the Art
 Bible is missing, stop: there is no direction to build to, and `art-direction` is the skill
 that creates one.
 

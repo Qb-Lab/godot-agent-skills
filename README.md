@@ -38,6 +38,18 @@ they exit silently rather than blocking work.
 
 ## Skills
 
+**Sixteen of the skills named below are not in this repo any more.** They name no engine, and
+Unreal and Unity games are designed, planned and reviewed the same way, so they live once, in
+[`game-agent-skills`](https://github.com/Overcapacity-Studios/game-agent-skills): `market-scan`,
+`concept-eval`, `scope-control`, `loop-and-economy`, `write-plan`, `build-loop`,
+`playtest-review`, `design-record`, `session-handoff`, `grill-me`, `game-interview`,
+`art-direction`, `concept-turnaround`, `asset-review`, `game-feel-review` and `work-review`.
+Install that repo beside this one: the hooks, the router and the pipelines here name those
+skills, and Anticrunch's pipelines take them with `requires: [game-agent-skills]`. What each
+of them needs to know about Godot stays here, in the skill `engine-notes`, one file per
+skill, and so does the asset registry's tool (`asset-builder/scripts/registry.py`).
+
+
 ### Engineering — what nothing else covers
 
 | Skill | Purpose |
@@ -62,7 +74,7 @@ they exit silently rather than blocking work.
 
 | Skill | Purpose |
 |---|---|
-| `game-interview` | A described 2D game to a buildable design: asks only what the description left open, one question at a time with a recommended answer, then writes `GAME.md` |
+| `game-interview` | A described game to a buildable design (2D or 3D is not its call: in this repo `engine-notes/game-interview.md` says 2D only): asks only what the description left open, one question at a time with a recommended answer, then writes `GAME.md` |
 | `game-feel-review` | Input buffering, coyote time, hitstop, camera, response curves |
 | `loop-and-economy` | Core loop, sources/sinks, progression pacing, dominant strategies |
 | `streamability` | Clip potential, unscripted stories, and whether multiplayer earns its cost |
@@ -108,7 +120,7 @@ taste stays a human call.
 
 State lives in the game project, not in the conversation: `docs/design/ART-BIBLE.md`,
 `PRODUCTION.md`, and `asset-registry.json` beside `design-record`'s `GAME.md` and
-`DECISIONS.md`. `art-direction/scripts/registry.py status` tells a fresh session what exists,
+`DECISIONS.md`. `asset-builder/scripts/registry.py status` tells a fresh session what exists,
 what is approved, what was rejected, and what is next — so "continue with the game design"
 three weeks later starts from the record, not from questions already answered. The pipeline,
 lifecycle, and nine worked examples are in [docs/ART-PIPELINE.md](docs/ART-PIPELINE.md).
@@ -138,6 +150,10 @@ resolution has not been tested at the size that decides.
 ### Router
 
 `using-godot-skills` — precedence rules and the delegation map for composing with other packs.
+
+`engine-notes` — the Godot side of the shared skills: what `write-plan`, `build-loop`,
+`work-review`, `game-feel-review`, `asset-review`, `art-direction`, `concept-turnaround` and
+`game-interview` need to know about Godot, one file each. A shared skill says when to read it.
 
 ## Composing with other packs
 
@@ -182,23 +198,19 @@ Useful subsets:
 npx skills add Qb-Lab/godot-agent-skills \
   -s godot-scene-surgery -s godot4-api-guard -s godot-verify
 
-# The workflow discipline only — engine-agnostic, useful outside Godot
-npx skills add Qb-Lab/godot-agent-skills \
-  -s write-plan -s grill-me -s build-loop -s session-handoff
+# The workflow discipline, the studio layer and the judges — engine-agnostic, in the shared repo
+npx skills add Overcapacity-Studios/game-agent-skills
 
-# The studio layer — greenlight pipeline, scope control, playtesting, decision memory
-npx skills add Qb-Lab/godot-agent-skills \
-  -s market-scan -s concept-eval -s scope-control -s streamability \
-  -s playtest-review -s design-record
+# The art pipeline — production here, direction and review in the shared repo; engine-notes
+# tells the shared two where this pack's registry tool is
+npx skills add Qb-Lab/godot-agent-skills -s asset-builder -s engine-notes
+npx skills add Overcapacity-Studios/game-agent-skills \
+  -s art-direction -s asset-review -s design-record
 
-# The art pipeline — direction, production, review (install all three; they share one registry tool)
+# The store pipeline — page, assets, review (the registry tool lives in asset-builder)
 npx skills add Qb-Lab/godot-agent-skills \
-  -s art-direction -s asset-builder -s asset-review -s design-record
-
-# The store pipeline — page, assets, review (asset-review's registry tool lives in art-direction)
-npx skills add Qb-Lab/godot-agent-skills \
-  -s steam-store-page -s steam-store-assets -s steam-store-review \
-  -s art-direction -s market-scan
+  -s steam-store-page -s steam-store-assets -s steam-store-review -s asset-builder
+npx skills add Overcapacity-Studios/game-agent-skills -s market-scan
 ```
 
 `using-godot-skills` references the other skills by name, so install it last or edit its tables

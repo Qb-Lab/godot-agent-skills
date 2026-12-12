@@ -4,11 +4,13 @@
 what was rejected, what is authoritative, what is next". Claude never relies on conversation
 memory for any of those; it runs `registry.py` and reads the answer.
 
-The script lives at `scripts/registry.py` beside the `art-direction` skill, and is started
+The script lives at `scripts/registry.py` in the `asset-builder` skill, and is started
 through `scripts/registry.sh` beside it, which finds the Python this machine has (`python3`,
 `python` or `py -3`: on Windows `python3` is usually a stub that runs nothing). From another
-skill resolve it as `$SKILL_DIR/../art-direction/scripts/registry.sh` — the skills are siblings in
-both the repo layout and every installed layout. If the script is genuinely absent, the file
+skill resolve it as `$SKILL_DIR/../asset-builder/scripts/registry.sh` — the skills of this pack are
+siblings in both the repo layout and every installed layout. The shared skills
+(`art-direction`, `asset-review`, in `game-agent-skills`) are told where it is by
+`engine-notes`. If the script is genuinely absent, the file
 is plain JSON in the format below and can be edited directly; keep the invariants by hand
 (append to `history`, never delete, VALIDATED only from a review).
 
@@ -135,7 +137,7 @@ same thing is not generated again next month.
 ## Commands
 
 ```bash
-R="$SKILL_DIR/scripts/registry.sh"            # or ../art-direction/scripts/registry.sh
+R="$SKILL_DIR/scripts/registry.sh"            # from another skill: ../asset-builder/scripts/registry.sh
 bash "$R" status                            # orientation — always first
 bash "$R" list [--phase 1] [--status BLOCKOUT] [--type prop] [--kit KIT_X] [--needs-review] [--all] [--json --ids]
 bash "$R" show ID [--json] [--history N]

@@ -1,0 +1,12 @@
+# The roles of the crew this repo offers for a task in Anticrunch: who the
+# user can hold a message to, beside Send. Format: Anticrunch's docs/PIPELINES.md.
+# The roles that name no engine (art director, interview, plan, reviewer) are in
+# game-agent-skills, with their skills.
+roles:
+  - id: artist
+    name: Artist
+    crew: artist
+    engine: godot
+    skill: asset-builder
+    for: A picture, a sprite, a texture or a 3D model, made in the game's look and put into the game.
+    generates: [image, model]

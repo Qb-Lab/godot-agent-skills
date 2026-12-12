@@ -34,7 +34,9 @@
 # tool `godot-templates` (Godot's export templates, which the user installs
 # from Godot's editor and Kiln only finds). An older Kiln refuses the file.
 #
-# It takes its sound skills from art-agent-skills, which must be installed
+# It takes its design, planning and review skills from game-agent-skills (they
+# name no engine; what they need of Godot is in this repo's `engine-notes`) and
+# its sound skills from art-agent-skills. Both must be installed
 # beside this repo, and they need ffmpeg.
 #
 # The market scan and the concept verdict are not here on purpose: they answer
@@ -45,7 +47,7 @@ id: game-mvp
 name: Godot game MVP
 engine: godot
 tools: [godot, godot-templates, ffmpeg, image, sound, music]
-requires: [art-agent-skills]
+requires: [art-agent-skills, game-agent-skills]
 
 state:
   # Inlined into every session. session-handoff owns the format.
@@ -64,7 +66,7 @@ steps:
   - id: interview
     name: Interview
     crew: director
-    skill: game-interview
+    skill: game-agent-skills/game-interview
     # The session asks through ask_user, one question at a time, and only what
     # the brief left open. The answers must end up in the file below: the next
     # step's fresh session knows nothing else of them.
@@ -76,7 +78,7 @@ steps:
   - id: scope
     name: MVP scope
     crew: director
-    skill: scope-control
+    skill: game-agent-skills/scope-control
     inputs:
       game: docs/design/GAME.md
       propose: the smallest complete game (the "complete MVP" rule of scope-control), not a prototype and not a part of a game
@@ -90,7 +92,7 @@ steps:
   - id: look
     name: The look
     crew: artist
-    skill: art-direction
+    skill: game-agent-skills/art-direction
     # The look is chosen from pictures before anything is built. The session
     # asks at most three questions, has five pictures made of the same moment
     # of play in five directions, and writes the art bible with all five as
@@ -100,7 +102,7 @@ steps:
     asks: true
     generates: [image]
     inputs:
-      mode: the section "In a Kiln look step" of the skill
+      mode: the section "In an Anticrunch look step" of the skill
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
       pictures: five, of one moment of play, written to docs/design/concepts/a.png to e.png
       output: write docs/design/ART-BIBLE.md with the five candidates and a style line for each, none approved
@@ -146,7 +148,7 @@ steps:
       # back twice at most; after that the item is set aside and the run goes on.
       # The reviewer is also told the concepts of art/concept/INDEX.md and the
       # art bible below, and sends back what does not look like them.
-      review: { skill: work-review, rounds: 2, look: docs/design/ART-BIBLE.md }
+      review: { skill: game-agent-skills/work-review, rounds: 2, look: docs/design/ART-BIBLE.md }
       # Once every item of the build (or of a change) has ended, the game is
       # recorded being played (twelve frames of scripted input, and a log of
       # what was held) and a session that built none of it judges the feel:
@@ -154,7 +156,7 @@ steps:
       # every action. What it finds, six at most, is built as code, level, art
       # or audio items, each reviewed, before the gate below.
       playtest:
-        skill: game-feel-review
+        skill: game-agent-skills/game-feel-review
         capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> frames }
         shows: ['.kiln/work/<item>/frames/*.png']
       kinds:
@@ -163,12 +165,12 @@ steps:
         # window and takes three pictures of it for the reviewer. `<item>` is
         # the item's id.
         code:
-          skill: build-loop
+          skill: game-agent-skills/build-loop
           done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
           shows: ['.kiln/work/<item>/shots/*.png']
         level:
-          skill: build-loop
+          skill: game-agent-skills/build-loop
           done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
           shows: ['.kiln/work/<item>/shots/*.png']
@@ -185,7 +187,7 @@ steps:
           done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd }
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/kiln_capture.gd -- <item> }
           shows: ['.kiln/work/<item>/shots/*.png', '.kiln/work/<item>/board.png']
-          review: asset-review
+          review: game-agent-skills/asset-review
         # A sound item has its sounds and music made with generate_sound and
         # generate_music, trims and levels them with ffmpeg, and plays them
         # from the game's code. The game must still play. There is no capture

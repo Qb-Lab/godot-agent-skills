@@ -18,7 +18,7 @@ So the rule that organises everything here: **nothing is judged at the size it w
 
 ```bash
 SKILL_DIR="$(cd "$(dirname "<path of this SKILL.md>")" && pwd)"
-R="$SKILL_DIR/../art-direction/scripts/registry.py"
+R="$SKILL_DIR/../asset-builder/scripts/registry.py"
 python3 "$R" status && python3 "$R" show <ID>
 ```
 
