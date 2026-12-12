@@ -1,6 +1,6 @@
 ---
 name: engine-notes
-description: The Godot side of the shared game skills (the game-agent-skills repo) — what write-plan, build-loop, work-review, game-feel-review, asset-review, art-direction and concept-turnaround need to know about Godot, one file per skill. Use when one of those skills says to load engine-notes and read a file named after it, in a Godot project; when a shared skill asks for the engine's check command, its file types, its registry tool or its scene dump; never by itself.
+description: The Godot side of the shared game skills (the game-agent-skills repo) — what write-plan, build-loop, work-review, game-feel-review, asset-review, art-direction, concept-turnaround and game-interview need to know about Godot, one file per skill. Use when one of those skills says to load engine-notes and read a file named after it, in a Godot project; when a shared skill asks for the engine's check command, its file types, its registry tool or its scene dump; never by itself.
 category: engineering
 ---
 
@@ -20,6 +20,7 @@ beside this file:
 | `asset-review` | `asset-review.md` | the registry tool, the scene dump, the load check, Godot's integration rules |
 | `art-direction` | `art-direction.md` | the registry tool and its reference, Godot's rendering paths, Godot's words for the glossary |
 | `concept-turnaround` | `concept-turnaround.md` | the tool that cuts a sheet, keeping concepts out of the import |
+| `game-interview` | `game-interview.md` | what this pack's pipelines build: 2D games only |
 
 Read the one file the skill at work names, and go back to that skill. A shared skill with no
 file here needs nothing of the engine.
