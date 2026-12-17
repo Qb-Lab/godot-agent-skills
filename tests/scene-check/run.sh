@@ -423,7 +423,7 @@ ext_gone_in_silence() { mkdir -p duel; echo words > ui/fake.png; scene duel/a.ts
 autoload_keeps_a_scene() { autoload_lost_its_picture; change project.godot '/^Hud=/d'; echo 'const HUD := preload("res://hud.tscn")' >> score.gd; }
 autoload_lost_its_picture() { echo words > ui/fake.png; scene hud.tscn actors/flyer.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; change project.godot 's#^Score=.*#&\nHud="*res://hud.tscn"#'; }
 main_scene_lost_its_picture() { echo words > ui/fake.png; change levels/level.tscn 's#^\[ext_resource type="Theme".*#&\n[ext_resource type="Texture2D" path="res://ui/fake.png" id="9"]#'; }
-broken scenes-preload-each-other scenes_preload_each_other 'is empty: that scene needs this script to load, in a circle'
+broken scenes-preload-each-other scenes_preload_each_other 'is empty: it needs this script to load, in a circle'
 broken scenes-export-each-other scenes_export_each_other 'duel/a.tscn: Godot cannot load all of it'
 broken preload-gone preload_gone 'a_scripts/player.gd: the script does not compile'
 broken preload-damaged preload_damaged 'z_scenes/bullet.tscn: '
