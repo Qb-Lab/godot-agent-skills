@@ -26,6 +26,7 @@
 # items planned during the run), `review:` with a kind's `capture:` and
 # `shows:` (every item reviewed, with pictures), `review:` with `look:` (the
 # reviewer holds the look to the art bible and to art/concept/INDEX.md),
+# a `done` with `commands:` (several checks, one after the other),
 # `playtest:` (the game played and judged as a whole once every item has
 # ended, what it finds built as items), and `generates:` with the
 # tools `image`, `sound` and `music` (a session that may have a picture, a
@@ -125,8 +126,8 @@ steps:
     # One session sees the whole game and builds none of it. It first writes
     # the user's choice of look into the art bible. It also copies Anticrunch's
     # scripts into the project's tools/ folder: the items below are checked
-    # and photographed with two of them, and art is cut to the game with the
-    # third.
+    # with two of them and photographed with a third, and art is cut to the
+    # game with a fourth.
     #
     # It runs again for every change the user asks for after the build, with
     # the user's words ("Planning a change" in the skill). Then, and only then,
@@ -165,18 +166,31 @@ steps:
         capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> frames }
         shows: ['.anticrunch/work/<item>/frames/*.png']
       kinds:
-        # An item is done when the game plays for twenty seconds of game time
-        # with scripted input and no script error. Anticrunch then runs the game in a
+        # An item is done when two commands pass, whichever agent built it. The
+        # first imports the project and finds a broken scene, resource or script
+        # anywhere in it (the rule this repo's hooks hold a Claude session to,
+        # and nothing holds Codex to while it works). The second plays the game
+        # for twenty seconds of game time with scripted input and no script
+        # error. A project that runs on Anticrunch's server may run only commands
+        # its newest published version lists: never change the second one's
+        # words while runs started with it are open, add a new command beside it.
+        # Anticrunch then runs the game in a
         # window and takes three pictures of it for the reviewer. `<item>` is
         # the item's id.
         code:
           skill: game-agent-skills/build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         level:
           skill: game-agent-skills/build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         # An art item has its pictures made with generate_image, cuts them to
@@ -189,7 +203,10 @@ steps:
         art:
           skill: asset-builder
           generates: [image]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png', '.anticrunch/work/<item>/board.png']
           review: game-agent-skills/asset-review
@@ -203,7 +220,10 @@ steps:
         audio:
           skill: art-agent-skills/sound-design
           generates: [sound, music]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
     gate:
       question: Play the game. Is this the MVP?
       options: [Yes, { label: Change something, then: redo }]

@@ -45,7 +45,25 @@ Include the error messages and user phrasings that should pull the skill in.
 - Concrete examples over abstract rules
 - Version-specific claims need a version attached
 
+## Changing the scene check
+
+`skills/game-director/scripts/anticrunch_scenecheck.gd` is the done-check of every item Anticrunch
+builds in Godot. A finding on a healthy project stops a real run, and a broken file it lets
+through reaches the user. Every rule in it has a broken copy that must fail, and the healthy
+project must pass from a first import:
+
+```bash
+GODOT_BIN=/path/to/godot tests/scene-check/run.sh                  # about two minutes
+GODOT_BIN=/path/to/godot tests/scene-check/run.sh -- /path/to/game # real games too, on a copy
+```
+
+Commands a published pipeline names are kept word for word: Anticrunch's server lets a run
+that is open use only what the newest published version lists. Add a new one beside the old.
+
 ## Changing the hooks
+
+The text of the standing rules is `skills/using-godot-skills/standing-rules.md`, and nowhere
+else: the hook prints it, and Anticrunch reads the same file for agents that run no hooks.
 
 The hooks see every prompt and can block tool calls, so they get a higher bar than a skill:
 

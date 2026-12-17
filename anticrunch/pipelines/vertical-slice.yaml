@@ -92,10 +92,17 @@ steps:
     inputs:
       plan: docs/plans/prototype.md
       verify: godot-verify after every change
+      checks: first copy Anticrunch's check scripts into tools/ with scripts/install.gd of the game-director skill (the command in its Step 1); use nothing else of that skill
     gate:
       question: Play the prototype. Is the core loop worth continuing?
       options: [Continue, Rework, Stop]
-    done: { command: godot --headless --path . --quit }
+    # The first finds a broken scene, resource or script anywhere in the project,
+    # which Godot does not say by itself. The second is the check this step always
+    # had: runs already started need it listed as it is.
+    done:
+      commands:
+        - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+        - godot --headless --path . --quit
     playable: true
 
   - id: playtest
