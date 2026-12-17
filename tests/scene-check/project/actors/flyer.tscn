@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://bflyerscene01"]
+
+[ext_resource type="PackedScene" uid="uid://bwalkerscene1" path="res://actors/walker.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://uslcc7x3mpdk" path="res://actors/flyer.gd" id="2_fly"]
+
+[node name="Flyer" instance=ExtResource("1_base")]
+script = ExtResource("2_fly")
+
+[node name="Shape" parent="Area" index="0"]
+position = Vector2(0, -30)
+
+[node name="Wing" type="Polygon2D" parent="Area" index="1"]
+polygon = PackedVector2Array(0, 0, 10, 0, 10, 10)

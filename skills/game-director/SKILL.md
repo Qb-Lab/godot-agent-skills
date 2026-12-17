@@ -63,21 +63,25 @@ record and no art to plan.
 
 ## Step 1: put Anticrunch's scripts into the project
 
-Anticrunch checks every item by running the game, and takes the reviewer's pictures by running it
-in a window. Both are scripts that sit beside this file, in `scripts/`, with a third that
-turns a generated picture into what the game draws and a fourth that checks the exported
-game. One command copies them into the project's `tools/` folder:
+Anticrunch checks every item by looking for broken files and then running the game, and takes the
+reviewer's pictures by running it in a window. These are scripts that sit beside this file, in
+`scripts/`, with one more that turns a generated picture into what the game draws and one that
+checks the exported game. One command copies them into the project's `tools/` folder:
 
 ```bash
 "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
 ```
 
-It prints `INSTALL anticrunch tools: 4 scripts -> tools`. If the folder has no `project.godot` yet,
+It prints `INSTALL anticrunch tools: 5 scripts -> tools`. If the folder has no `project.godot` yet,
 write a minimal one with your file tools first (`config_version=5`, an `[application]`
 section with `config/name`); the first item gives the project its main scene.
 
+- `tools/anticrunch_scenecheck.gd` imports the project and fails on a broken scene, resource or
+  script anywhere in it, also one the main scene never reaches: a resource that is gone, an id
+  or uid that fits nothing, a file cut short, a script that does not compile. It is the first
+  half of every item's check.
 - `tools/anticrunch_playcheck.gd` plays the main scene for twenty seconds with scripted input and
-  fails on a scene that does not load or on any script error. It is every item's check, so
+  fails on a scene that does not load or on any script error. It is the second half, so
   **every item must leave the game running**, the first one included.
 - `tools/anticrunch_capture.gd` runs a scene in a window, presses the game's input actions in
   turn, and saves three pictures to `.anticrunch/work/<item id>/shots/`. It shows the main scene

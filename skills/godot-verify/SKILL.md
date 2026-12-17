@@ -42,6 +42,16 @@ The cheapest check, and the one that catches broken scene files:
 godot --headless --path . --quit
 ```
 
+That run loads the main scene and what it reaches, nothing more. Godot 4.7's `--import` and
+`--quit` both exit with 0, and may print nothing, when a scene names a resource that is gone,
+uses an id twice, or has a script whose parent class is gone. To find those anywhere in the
+project, run the scene check that Anticrunch's items are held to. It sits in the
+`game-director` skill; a project Anticrunch planned has it in `tools/`:
+
+```bash
+godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+```
+
 ## Level 2: does the script parse?
 
 ```bash

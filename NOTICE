@@ -1,0 +1,36 @@
+godot-agent-skills
+Copyright (c) 2026 Qblab
+
+This repository is under the MIT License (see LICENSE), except for what is named here.
+
+The following file is adapted from awesome-gamedev-agent-skills and stays under the
+Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt):
+
+  skills/game-director/scripts/anticrunch_scenecheck.gd
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/godot/godot-nodes-scenes/scripts/check_godot_project.py
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Rewritten in GDScript and cut down to the checks a work item
+             is held to; a wrong uid is an error; a headless import, loading every scene,
+             resource and script in Godot, and holding what Godot read of them to its
+             own types, were added.
+
+The notice of that project, as it was at that commit:
+
+----------------------------------------------------------------------------------------
+awesome-gamedev-agent-skills
+Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+All skills in this repository are original works. They were authored from primary
+documentation (engine and framework docs, language references, and platform
+specifications). Third-party sources and other skill collections were studied for
+general patterns only; no text or code was copied from them.
+
+Game engine, framework, and platform names referenced in this repository
+(including but not limited to Godot, Unity, Unreal Engine, Phaser, PixiJS,
+three.js, Babylon.js, Bevy, GameMaker, LÖVE, and MonoGame) are trademarks of
+their respective owners and are used for identification and descriptive purposes
+only. Their use does not imply any affiliation with or endorsement by those owners.
+----------------------------------------------------------------------------------------

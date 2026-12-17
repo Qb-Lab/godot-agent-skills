@@ -1,7 +1,7 @@
 extends SceneTree
 ## Copies Anticrunch's scripts that sit beside this file into the game project:
-## res://tools/anticrunch_playcheck.gd and res://tools/anticrunch_capture.gd, which check
-## and photograph every work item, res://tools/anticrunch_art.gd, which turns a
+## res://tools/anticrunch_scenecheck.gd and res://tools/anticrunch_playcheck.gd, which
+## check every work item, res://tools/anticrunch_capture.gd, which photographs it, res://tools/anticrunch_art.gd, which turns a
 ## generated picture into what the game draws, and res://tools/anticrunch_export.gd,
 ## which packs and checks the exported game. Run
 ## it from the project folder, by this file's full path:
@@ -10,7 +10,7 @@ extends SceneTree
 ##
 ## It overwrites the copies, which are never edited, and touches nothing else.
 
-const FILES := ["anticrunch_playcheck.gd", "anticrunch_capture.gd", "anticrunch_art.gd", "anticrunch_export.gd"]
+const FILES := ["anticrunch_scenecheck.gd", "anticrunch_playcheck.gd", "anticrunch_capture.gd", "anticrunch_art.gd", "anticrunch_export.gd"]
 
 
 func _init() -> void:
