@@ -29,11 +29,15 @@ give_up() {
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || give_up "the repo's folder cannot be opened"
 git rev-parse --git-dir > /dev/null 2>&1 || give_up "this is not a git repo, so there are no tracked files to check"
 
+# An argument that would be ignored is refused: what it asked for would not have been checked.
+case "${1:-}" in --commit) most=2 ;; *) most=1 ;; esac
+[ "$#" -le "$most" ] || give_up "too many arguments: $* (one option at a time: --commit <commit>, --branches, --all, or nothing)"
+
 files=yes
 branches=no
 commit=""
 case "${1:-}" in
-  "") ;;
+  "") [ "$#" -eq 0 ] || give_up "an empty option says nothing" ;;
   --commit)
     [ -n "${2:-}" ] || give_up "--commit needs a commit"
     commit="$(git rev-parse --verify --quiet "$2^{commit}")" || give_up "there is no commit $2"
@@ -48,9 +52,9 @@ failed=0
 # The text of one tracked file, its lines with the name only.
 lines_of() {
   if [ -n "$commit" ]; then
-    git grep -a -h -i -e kiln "$commit" -- ":(top,literal)$1"
+    git grep --no-color -a -h -i -e kiln "$commit" -- ":(top,literal)$1"
   else
-    git grep -a -h -i -e kiln -- ":(top,literal)$1"
+    git grep --no-color -a -h -i -e kiln -- ":(top,literal)$1"
   fi
 }
 
@@ -59,7 +63,7 @@ check_files() {
 
   if [ -n "$commit" ]; then
     listed="$(git -c core.quotePath=off ls-tree -r --name-only "$commit")" || give_up "git could not list the files"
-    found="$(git -c core.quotePath=off grep -l -a -i -e kiln "$commit" --)"
+    found="$(git -c core.quotePath=off grep --no-color -l -a -i -e kiln "$commit" --)"
     code=$?
     found="$(printf '%s\n' "$found" | sed "s/^$commit://")"
     if git cat-file -e "$commit:$ALLOW" 2> /dev/null; then
@@ -67,7 +71,7 @@ check_files() {
     fi
   else
     listed="$(git -c core.quotePath=off ls-files)" || give_up "git could not list the files"
-    found="$(git -c core.quotePath=off grep -l -a -i -e kiln --)"
+    found="$(git -c core.quotePath=off grep --no-color -l -a -i -e kiln --)"
     code=$?
     if [ -f "$ALLOW" ]; then
       allowed="$(cat "$ALLOW")" || give_up "$ALLOW cannot be read"
