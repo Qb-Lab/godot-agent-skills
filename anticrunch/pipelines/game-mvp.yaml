@@ -72,6 +72,7 @@ state:
   paths:
     - docs/design/GAME.md
     - docs/design/CONTRACT.json
+    - docs/design/LOOK.json
     - docs/design/DECISIONS.md
     - docs/design/PRODUCTION.md
     - docs/design/ART-BIBLE.md
@@ -151,6 +152,8 @@ steps:
       look: record the user's answer to "Which look?" in docs/design/ART-BIBLE.md first (the section "Record the look first" of the skill)
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
       contract: docs/design/CONTRACT.json is what was agreed. Cover every must-have of its requirements, and plan nothing that is under its exclusions, whatever the other files still say
+      spec: then write the approved look as the Look Spec, docs/design/LOOK.json, one entry for everything the player sees (the same section of the skill), and change it only when a change asks for another look
+      links: every item names what it makes, as the section "What each item makes" of the task says. Anticrunch refuses a plan that leaves a must-have or an entry of the look without an item
       kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable), art (generated pictures put into the game in place of a placeholder), audio (generated sound effects and music, put into the game)
       art: plan the core loop on placeholder shapes, one colour per role. Art and sound items come after it, each naming the placeholder it replaces
       output: write the items to .anticrunch/work/items.json and check them with check_items.gd, kinds code,level,art,audio
@@ -164,6 +167,10 @@ steps:
       # in the composer, run the plan step again with the user's words: it adds
       # items for the change, and only those are built.
       planner: plan
+      # The approved look as entries (`art-direction` has their form): the plan
+      # step writes it, every entry needs an item, and every session that builds
+      # or reviews is given it with its pictures. Only the plan step may change it.
+      lookSpec: docs/design/LOOK.json
       # Every item is judged by a fresh session that did not build it. Sent
       # back twice at most; after that the item is set aside and the run goes on.
       # The reviewer is also told the concepts of art/concept/INDEX.md and the

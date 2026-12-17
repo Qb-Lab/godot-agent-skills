@@ -55,6 +55,12 @@ chose. You are the first session after the choice, so you write it down, before 
   from the table word for word, as "**Style line:** …". Set both sections to `APPROVED`.
 - One entry in `docs/design/DECISIONS.md` with `design-record`: the look chosen, the four
   alternatives, and that the user chose it from pictures.
+- The **Look Spec**, `docs/design/LOOK.json`: the approved look as entries, one for each character,
+  creature, prop and place the player sees, and for the palette, the light and the screens they
+  share. Its form and what gets an entry are in `art-direction` of game-agent-skills
+  (`references/look-spec.md`). Every entry needs an item that makes it, every later session is given
+  the file, and only you may change it. The pictures an entry points at must be there: at the first
+  plan that is the chosen candidate's, and `art/concept/` where a subject has one.
 
 Change nothing else in the bible. If the bible is `EXPLORING` and there is no answer to
 "Which look?" in your context, say so in your reply and plan the art items anyway, naming the
@@ -147,6 +153,7 @@ names the placeholder it replaces. Never plan them into the core loop. See
   "kind": "code",
   "milestone": "core-loop",
   "after": ["project-setup"],
+  "reqs": ["R-001"],
   "spec": "Add the player to res://scenes/main.tscn as a CharacterBody2D named Player with a script res://player/player.gd. It moves left and right with the actions move_left and move_right at 220 px/s and jumps with jump, about three tiles high (a tile is 32 px), with gravity pulling it back to the Ground node that project-setup made. Draw it as a 28 x 44 px rectangle, colour #e8693a: placeholder art, a later item replaces it. Not in this item: enemies, a camera that follows, any animation.",
   "accept": [
     "A rectangle in #e8693a stands on the ground in the first picture",
@@ -166,6 +173,9 @@ names the placeholder it replaces. Never plan them into the core loop. See
 | `accept` | At least one line, each at most 500 characters. |
 | `after` | Optional. Ids of **earlier** items this one builds on. |
 | `milestone` | Optional short name. |
+| `reqs` | The ids of the contract the item makes true: requirements (`R-001`) and screens (`STATE-title`). Left out when it makes none. |
+| `look` | The ids of the Look Spec it makes (`LOOK-CHAR-hero`). Left out when it makes none. |
+| `assets` | On every `art` and `audio` item: the files it is to have made, each `{ "id", "kind", "path" }`, or `[]`. |
 
 **The spec** is everything the builder knows about this item beyond the state files. Say what
 to build, in which scene and under which node and file names, with which input actions, with
@@ -189,6 +199,29 @@ an item aside when a reviewer does not pass it in its rounds, and every item tha
 `after` goes with it. So do not chain everything to everything: an item that only comes later
 in the order needs no `after`.
 
+### What an item makes
+
+Your brief has a section **"What each item makes"**, with the contract's must-haves and the form
+of the Look Spec. Anticrunch holds the plan to both, and sends it back once with everything that is
+missing:
+
+- **`reqs`**: every must-have requirement and every screen of `docs/design/CONTRACT.json` is named by
+  at least one item. The item that names one is the item whose acceptance lines prove it: take the
+  requirement's own `accept` lines into them. An item that only clears the way (a project setup, an
+  integration) names none.
+- **`look`**: every entry of `docs/design/LOOK.json` is named by at least one item, the one that puts
+  the finished thing on the screen. The item that makes a placeholder does not make the look.
+- **`assets`**: each file an art or sound item is to have made, before it is made. `id` is lower-case
+  letters, digits and dashes and says what the thing is, as the placeholder it replaces is called
+  (`reactor-core`); `kind` is `image`, `sound`, `music`, `pack` (a
+  folder of a free pack) or `other`; `path` is where the
+  generator writes the file. Anticrunch lists them in `.anticrunch/assets.json`, and the build report
+  says which were made, what each cost and which never were. Never write that file yourself. An
+  asset that is made again keeps its id and its path.
+
+Never bend what was agreed to fit the plan: an id is not given to an item that does not make it,
+and no entry is taken out of the Look Spec.
+
 ### Art and sound items
 
 Plan these only when your brief lists the kinds `art` and `audio`, and art only when the
@@ -206,6 +239,8 @@ item's builder does the same for sounds. Each such item:
   platform and decorations; the three background layers; the pickups; the game's sound
   effects; the music. A complete small game is 5 to 10 art items and 2 or 3 audio items, not
   one per sprite.
+- **names what it makes**: its entries of the Look Spec in `look`, and in `assets` each file it is to
+  have made (`{ "id": "player", "kind": "image", "path": "art/player.png" }`).
 - **names the placeholder it replaces**, by node and scene, with the size it is drawn at:
   "replaces the 28 x 44 px rectangle #e8693a of the Player node in res://scenes/main.tscn; the
   character stands 44 px tall on a 32 px tile". The size is the game's, from the earlier
@@ -258,6 +293,8 @@ the build step before anything is built.
 
 Then read the list once more as its reviewer would:
 
+- Does every must-have of `CONTRACT.json` have an item whose acceptance lines prove it, and every
+  entry of `LOOK.json` one that puts it on the screen?
 - Does every line under "In" in `GAME.md` have an item? Is anything planned that is under
   "Cut"? Take it out.
 - Could the game be played after the last item of `core-loop`? If not, the milestone is wrong.
@@ -334,6 +371,9 @@ Anticrunch builds only items it has not seen:
 - Several changes in one request are several items, each with acceptance lines of its own.
   End with an integration item when they touch each other.
 - Give the new items a milestone of their own, named for the request (`change-higher-jump`).
+- Name what each makes, as in the first plan. Your brief lists what is still to be made because its
+  item was skipped or set aside: plan that too, in a new item. A change of how something looks
+  changes the `spec` of its entry in `LOOK.json`, which keeps its id, and gets an item that names it.
 - Every new item leaves the game running and able to be won and lost, as every item does.
 
 Check the file again with `check_items.gd`. Your reply lists the new items by title, what you
