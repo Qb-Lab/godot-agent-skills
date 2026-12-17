@@ -53,12 +53,9 @@ through reaches the user. Every rule in it has a broken copy that must fail, and
 project must pass from a first import:
 
 ```bash
-GODOT_BIN=/path/to/godot tests/scene-check/run.sh                  # about two minutes
+GODOT_BIN=/path/to/godot tests/scene-check/run.sh                  # about seven minutes
 GODOT_BIN=/path/to/godot tests/scene-check/run.sh -- /path/to/game # real games too, on a copy
 ```
-
-Commands a published pipeline names are kept word for word: Anticrunch's server lets a run
-that is open use only what the newest published version lists. Add a new one beside the old.
 
 ## Changing the hooks
 

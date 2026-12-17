@@ -97,8 +97,7 @@ steps:
       question: Play the prototype. Is the core loop worth continuing?
       options: [Continue, Rework, Stop]
     # The first finds a broken scene, resource or script anywhere in the project,
-    # which Godot does not say by itself. The second is the check this step always
-    # had: runs already started need it listed as it is.
+    # which Godot does not say by itself. The second is the check this step always had.
     done:
       commands:
         - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd

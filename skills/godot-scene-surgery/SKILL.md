@@ -49,6 +49,12 @@ Things that must stay in sync, and that break silently when they don't:
 - **`parent="..."`** — a NodePath relative to the scene root. `parent="."` is the root, `parent="Sprite2D/Trail"` is nested. Rename a node and every child's `parent` path, every `[connection]`, and every `NodePath(...)` property pointing at it must change too.
 - **Node declaration order** — a child must appear after its parent in the file.
 
+And what Godot drops without a word, so that the scene loads and is not what you wrote: a
+comment with `#` or `//` (only `;` starts one; any other swallows the property after it), a
+resource given by its path (`texture = "res://..."`; it must be `ExtResource("id")`), a
+property the type does not have, a node with neither `type` nor `instance`, and a
+`[connection]` to a signal that is not there.
+
 ## Safe edits vs unsafe edits
 
 Reasonably safe to do by hand:

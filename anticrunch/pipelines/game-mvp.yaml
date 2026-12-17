@@ -171,10 +171,7 @@ steps:
         # anywhere in it (the rule this repo's hooks hold a Claude session to,
         # and nothing holds Codex to while it works). The second plays the game
         # for twenty seconds of game time with scripted input and no script
-        # error. A project that runs on Anticrunch's server may run only commands
-        # its newest published version lists: never change the second one's
-        # words while runs started with it are open, add a new command beside it.
-        # Anticrunch then runs the game in a
+        # error. Anticrunch then runs the game in a
         # window and takes three pictures of it for the reviewer. `<item>` is
         # the item's id.
         code:

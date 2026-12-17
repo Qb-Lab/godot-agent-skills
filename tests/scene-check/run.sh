@@ -44,7 +44,7 @@ judge() { # name, the exit code wanted, words that must be in the output
   else
     wrong=$((wrong + 1))
     echo "WRONG $name: exit $code, wanted $want with: $words"
-    printf '%s\n' "$out" | grep -v '^$' | tail -15 | sed 's/^/      /'
+    printf '%s\n' "$out" | grep -v '^$' | grep -E '^(SCENECHECK|  - )' | head -15 | sed 's/^/      /'
   fi
 }
 
@@ -77,7 +77,11 @@ without_uids() {
   find . -name '*.uid' -exec rm {} +
 }
 # The .uid files are made anew on each computer: no script has the uid its scenes name.
-uids_not_in_git() { echo '*.uid' > .gitignore; find . -name '*.uid' -exec rm {} +; }
+uids_not_in_git() {
+  echo '*.uid' > .gitignore; find . -name '*.uid' -exec rm {} +
+  # Godot makes the same one again for the same path here: another computer made this one.
+  echo 'uid://c8fxwq4h2mtpa' > actors/walker.gd.uid
+}
 # Moved in the editor: the uid finds the file, the path beside it is the old one.
 moved_with_its_uid() {
   mkdir bodies; mv actors/walker.gd bodies/walker.gd; mv actors/walker.gd.uid bodies/walker.gd.uid
@@ -99,6 +103,97 @@ editor_and_other_scripts() {
   change actors/walker.tscn 's/^\[node name="Area"/; a note [ left here\n&/'
 }
 
+# What a healthy scene may hold that looks like one of the slips below.
+looks_like_a_slip() {
+  mkdir -p slips; cat > slips/odd.tscn <<'TSCN'
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bwalkerscene1" path="res://actors/walker.tscn" id="1"]
+[ext_resource type="Script" path="res://slips/odd.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ui/panel.svg" id="3"]
+; a real comment, with a # and a " in it
+
+[sub_resource type="RectangleShape2D" id="4"]
+extents = Vector2(7, 9)
+
+[node name="Odd" type="Node2D"]
+script = ExtResource("2")
+left_over = 3
+picture = ExtResource("3")
+target = NodePath("Later")
+speed = 60 ; a comment after a value, with a # and // and a "
+metadata/link = "http://x/#y // z"
+
+[node name="Later" parent="." instance_placeholder="res://actors/walker.tscn"]
+
+[node name="Walker" parent="." instance=ExtResource("1")]
+speed = 12.0
+
+[node name="Shape" parent="Walker/Area" index="0"]
+shape = SubResource("4")
+
+[node name="Words" type="Label" parent="."]
+text = "one
+# two
+// three
+position = four"
+modulate = "red"
+
+[node name = "Spaced" type = "Sprite2D" parent = "."]
+texture = ExtResource("3")
+
+[node name="Press" type="Button" parent="."]
+
+[node name="Old" type="Sprite" parent="."]
+texture = ExtResource("3")
+
+[connection signal="pressed" from="Press" to="." method="_on_press"]
+[connection signal="pressed" from="Press" to="Walker" method="hit"]
+[connection signal="pressed" from="Press" to="Words" method="queue_free"]
+[connection signal="hurt" from="Walker" to="Later" method="_whatever"]
+
+[editable path="Walker"]
+TSCN
+  printf 'extends CanvasItem\n\n@export var picture: Texture2D\n@export var target: Node\n@export var speed := 1.5\n\nfunc _on_press() -> void:\n\tpass\n' > slips/odd.gd
+}
+# The types of an extension that is not built for this computer are unknown here only.
+type_of_an_extension() {
+  mkdir -p addons/ext
+  printf '[configuration]\nentry_symbol = "x"\ncompatibility_minimum = "4.1"\n\n[libraries]\nweb.debug.wasm32 = "res://addons/ext/x.wasm"\n' > addons/ext/x.gdextension
+  change actors/walker.tscn 's/type="Area2D"/type="SuperArea"/'
+}
+# A game in C#, checked by a Godot that has none.
+scripts_in_csharp() {
+  echo 'using Godot; public partial class Coin : Node2D { }' > actors/Coin.cs
+  printf '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://actors/Coin.cs" id="1"]\n\n[node name="Coin" type="Node2D"]\nscript = ExtResource("1")\nWorth = 3\n' > actors/coin.tscn
+}
+# A scene that is an imported model with a node of it changed, and one more hung into it.
+inherits_a_model() {
+  printf '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://props/lamp.gltf" id="1"]\n\n[node name="Lamp" instance=ExtResource("1")]\n\n[node name="Post" parent="." index="0"]\nvisible = false\n\n[node name="Glow" type="OmniLight3D" parent="Post/Bulb" index="0"]\nlight_energy = 2.0\n' > props/lit_lamp.tscn
+}
+with_a_bom() { { printf '\357\273\277'; cat actors/walker.gd; } > x; mv x actors/walker.gd; }
+project_inside() { mkdir -p old/game; echo 'config_version=5' > old/game/project.godot; echo 'extends Gone' > old/game/a.gd; : > old/game/a.tscn; }
+# Every file as Godot writes it, which is not how it was typed.
+saved_by_godot() {
+  cat > ../save.gd <<'GD'
+extends SceneTree
+func _init() -> void:
+	for path in ["res://actors/walker.tscn", "res://actors/flyer.tscn", "res://levels/level.tscn", "res://ui/theme.tres"]:
+		ResourceSaver.save(load(path), path)
+	quit()
+GD
+  "$GODOT" --headless --path . --import >/dev/null 2>&1
+  "$GODOT" --headless --path . --script "$(pwd)/../save.gd" >/dev/null 2>&1
+}
+# What only the editor writes, and what earlier versions of Godot 4 wrote.
+saved_by_the_editor() { mkdir -p editor; cp "$HERE"/editor/* editor/; }
+# Its class is used by the game too.
+addon_autoloaded() {
+  mkdir -p addons/log; printf 'class_name LogBook\nextends Node\n' > addons/log/log.gd
+  printf 'extends LogBook\n' > actors/diary.gd
+  change project.godot 's#^Score=.*#&\nLog="*res://addons/log/log.gd"#'
+}
+
 healthy as-it-is as_it_is ": 4 scenes and resources, 5 scripts"
 healthy without-uids without_uids
 healthy uids-not-in-git uids_not_in_git
@@ -106,6 +201,15 @@ healthy moved-with-its-uid moved_with_its_uid
 healthy windows-line-ends windows_line_ends
 healthy broken-addon broken_addon
 healthy editor-and-other-scripts editor_and_other_scripts
+healthy looks-like-a-slip looks_like_a_slip
+healthy type-of-an-extension type_of_an_extension
+healthy scripts-in-csharp scripts_in_csharp
+healthy addon-autoloaded addon_autoloaded
+healthy inherits-a-model inherits_a_model
+healthy with-a-bom with_a_bom
+healthy project-inside project_inside
+healthy saved-by-godot saved_by_godot
+healthy saved-by-the-editor saved_by_the_editor
 
 # ----- broken --------------------------------------------------------------------
 
@@ -136,6 +240,89 @@ class_gone() { change actors/actor.gd 's/^class_name Actor$//'; }
 script_does_not_compile() { echo 'func x(:' >> score.gd; }
 autoload_gone() { change project.godot 's#res://score.gd#res://scores.gd#'; }
 
+addon_autoloaded_broken() { addon_autoloaded; echo 'extends Gone' > addons/log/log.gd; }
+
+# Scenes that the main scene does not reach, with the slips a model makes when it
+# types one. Godot makes something of nearly all of them, and says nothing.
+EXT='[ext_resource type="PackedScene" uid="uid://bwalkerscene1" path="res://actors/walker.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://ui/panel.svg" id="2"]
+[ext_resource type="Script" uid="uid://xvbgl12vsrqq" path="res://actors/walker.gd" id="3"]
+'
+ROOT='[node name="Boss" type="Node2D"]
+'
+boss() { printf '[gd_scene format=3]\n\n%s\n%s\n' "$EXT" "$1" > levels/boss.tscn; }
+slip() { # name, the nodes of the scene, the words of the finding
+  wanted "$1" || return 0
+  copy "$HERE/project"; (cd "$P" && boss "$2"); judge "$1" 1 "$3"
+}
+
+slip root-with-parent '[node name="Boss" type="Node2D" parent="."]' 'levels/boss.tscn:7: the first node, "Boss", has a parent'
+slip root-without-type '[node name="Boss"]' 'levels/boss.tscn:7: the root "Boss" has no type'
+slip instance-a-path "$ROOT"'[node name="W" parent="." instance="res://actors/walker.tscn"]' 'levels/boss.tscn:8: the instance of "W" is res://actors/walker.tscn, which is no scene'
+slip instance-an-id "$ROOT"'[node name="W" parent="." instance="1"]' 'levels/boss.tscn:8: the instance of "W" is 1, which is no scene'
+slip instance-a-picture "$ROOT"'[node name="W" parent="." instance=ExtResource("2")]' 'levels/boss.tscn:8: the instance of "W" is ExtResource("2"), which is no scene'
+slip type-unknown "$ROOT"'[node name="S" type="AnimatedSprite2" parent="."]' 'levels/boss.tscn:8: the node "S" is a AnimatedSprite2, and Godot has no such type'
+slip type-of-the-root-unknown '[node name="Boss" type="CharacterBody2"]' 'levels/boss.tscn:7: the node "Boss" is a CharacterBody2'
+slip property-unknown-of-an-old-type "$ROOT"'[node name="S" type="Sprite" parent="."]
+txture = ExtResource("2")' 'a Sprite2D has no property "txture"'
+slip type-a-script-class "$ROOT"'[node name="S" type="Actor" parent="."]' 'It is the class of a script'
+slip type-a-resource "$ROOT"'[node name="S" type="RectangleShape2D" parent="."]' 'Godot has no such type of node'
+slip no-type "$ROOT"'[node name="S" parent="."]' 'levels/boss.tscn:8: the node "S" has no type and no instance'
+slip no-such-node-in-the-instance "$ROOT"'[node name="W" parent="." instance=ExtResource("1")]
+[node name="Shap" parent="W/Area"]' 'levels/boss.tscn:9: the node "W/Area/Shap" has no type and no instance'
+slip node-twice "$ROOT"'[node name="S" type="Node2D" parent="."]
+[node name="S" type="Node2D" parent="."]' 'levels/boss.tscn:9: the node "S" is there already (line 8)'
+slip comment-hash "$ROOT"'script = ExtResource("3")
+# fast
+speed = 60.0' 'levels/boss.tscn:9: "# fast" is no comment'
+slip comment-slashes "$ROOT"'script = ExtResource("3")
+// fast
+speed = 60.0' 'levels/boss.tscn:9: "// fast" is no comment'
+slip comment-after-a-value "$ROOT"'position = Vector2(1, 2) # left
+rotation = 1.0' 'levels/boss.tscn:8: "# left" is no comment'
+slip no-equals-sign "$ROOT"'position: Vector2(1, 2)
+rotation = 1.0' 'levels/boss.tscn:8: "position: Vector2(1, 2)" is no property'
+slip script-a-path "$ROOT"'script = "res://actors/walker.gd"' 'levels/boss.tscn:7: the node "Boss": its script is "res://actors/walker.gd"'
+slip script-a-picture "$ROOT"'script = ExtResource("2")' 'its script is a CompressedTexture2D'
+slip script-for-another-type '[node name="Boss" type="Control"]
+script = ExtResource("3")' 'its script extends Node2D, and the node is a Control'
+slip property-unknown "$ROOT"'postion = Vector2(1, 2)' 'a Node2D has no property "postion"'
+slip property-a-path "$ROOT"'[node name="S" type="Sprite2D" parent="."]
+texture = "res://ui/panel.svg"' 'the node "S": texture is "res://ui/panel.svg"'
+slip property-another-resource "$ROOT"'[node name="S" type="Sprite2D" parent="."]
+texture = ExtResource("1")' 'the node "S": texture is a PackedScene (walker.tscn)'
+slip property-a-number "$ROOT"'scale = 2' 'scale is 2 (a int), and must be a Vector2'
+slip property-of-a-script "$ROOT"'script = ExtResource("3")
+speed = "fast"' 'speed is "fast" (a String), and must be a float'
+slip property-in-the-instance "$ROOT"'[node name="W" parent="." instance=ExtResource("1")]
+position = 5' 'the node "W": position is 5'
+slip property-of-a-sub-resource '[sub_resource type="CircleShape2D" id="4"]
+radus = 4.0
+
+'"$ROOT" 'levels/boss.tscn:8: a CircleShape2D has no property "radus"'
+slip signal-unknown "$ROOT"'[node name="B" type="Button" parent="."]
+[connection signal="clicked" from="B" to="." method="queue_free"]' 'levels/boss.tscn:9: the connection of "clicked": the node "B" has no such signal'
+slip method-unknown "$ROOT"'script = ExtResource("3")
+[node name="B" type="Button" parent="."]
+[connection signal="pressed" from="B" to="." method="_on_b_pressed"]' 'levels/boss.tscn:10: the connection of "pressed" calls _on_b_pressed(), which the node "." does not have'
+slip method-unknown-in-the-instance "$ROOT"'[node name="W" parent="." instance=ExtResource("1")]
+[connection signal="hurt" from="W" to="W" method="_on_hurt"]' 'calls _on_hurt(), which the node "W" does not have'
+slip script-inside-does-not-compile '[sub_resource type="GDScript" id="4"]
+script/source = "extends Node2D
+func x(:
+"
+
+'"$ROOT"'script = SubResource("4")' 'levels/boss.tscn: Godot cannot load all of it'
+
+picture_of_words() { echo 'a picture will be here' > ui/fake.png; boss "${ROOT}texture = null"; change levels/boss.tscn 's#panel.svg#fake.png#'; }
+picture_a_text() { echo 'notes' > ui/notes.txt; boss "$ROOT"; change levels/boss.tscn 's#panel.svg#notes.txt#'; }
+holds_itself() { boss "$ROOT"'[node name="W" parent="." instance=ExtResource("1")]'; change levels/boss.tscn 's#uid="uid://bwalkerscene1" path="res://actors/walker.tscn"#path="res://levels/boss.tscn"#'; }
+hold_each_other() { holds_itself; sed 's#levels/boss#levels/lair#' levels/boss.tscn > levels/lair.tscn; mv levels/boss.tscn x; sed 's#levels/boss#levels/lair#' x > levels/boss.tscn; sed 's#levels/lair#levels/boss#' levels/lair.tscn > x; mv x levels/lair.tscn; }
+broken picture-of-words picture_of_words 'levels/boss.tscn: Godot cannot load all of it'
+broken picture-a-text picture_a_text 'levels/boss.tscn: Godot cannot load all of it'
+broken scene-holds-itself holds_itself 'levels/boss.tscn: Godot cannot load all of it'
+broken scenes-hold-each-other hold_each_other 'Godot cannot load all of it'
+broken addon-autoloaded-broken addon_autoloaded_broken 'addons/log/log.gd: the script does not compile'
 broken ext-gone ext_gone 'levels/level.tscn:5: res://props/lantern.gltf is not there'
 broken ext-gone-uid-too ext_gone_uid_too 'res://actors/runner.gd is not there and no file has uid://xvbgl12vsrqa'
 broken ext-letter-case ext_letter_case 'the letter case differs'

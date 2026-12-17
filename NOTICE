@@ -11,8 +11,9 @@ Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt):
     File:    skills/godot/godot-nodes-scenes/scripts/check_godot_project.py
     Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
     Changes: MODIFIED. Rewritten in GDScript and cut down to the checks a work item
-             is held to; a wrong uid is an error; a headless import, and loading every
-             scene, resource and script in Godot, were added.
+             is held to; a wrong uid is an error; a headless import, loading every scene,
+             resource and script in Godot, and holding what Godot read of them to its
+             own types, were added.
 
 The notice of that project, as it was at that commit:
 
