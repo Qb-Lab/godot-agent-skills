@@ -58,6 +58,8 @@ const PASSED := "SCENECHECK passed"
 const MAX_SHOWN := 30
 ## How long findings are tried in other orders once one is certain.
 const DOUBT_MSEC := 60000
+## How long one other order may take.
+const ORDER_MSEC := 60000
 ## What Godot says when a file, or something it needs, cannot be read.
 const LOADING: Array[String] = ["Parse Error", "Failed loading", "Failed to load", "No loader found", "Error loading", "Can't load", "Cannot load", "Cannot open", "Can't open", "Unable to open", "Cannot get class"]
 ## What to do about a wrong uid: a file Godot saves headless gets the right ones, or none.
@@ -251,6 +253,15 @@ func _stands(path: String, found: PackedStringArray, main: String) -> PackedStri
 
 ## Loads these files in this order, and fails on anything that is wrong by then.
 func _check_order(order: PackedStringArray) -> void:
+	# One that hangs is ended from the side, and has then not been free of the finding.
+	var ended := [false]
+	var clock := Thread.new()
+	clock.start(func() -> void:
+		var started := Time.get_ticks_msec()
+		while not ended[0]:
+			if Time.get_ticks_msec() - started > ORDER_MSEC:
+				OS.kill(OS.get_process_id())
+			OS.delay_msec(50))
 	_look()
 	_problems = []
 	for path in order:
@@ -262,6 +273,8 @@ func _check_order(order: PackedStringArray) -> void:
 		print("  - " + problem)
 	if _problems.is_empty():
 		print(PASSED)
+	ended[0] = true
+	clock.wait_to_finish()
 	quit(0 if _problems.is_empty() else 1)
 
 
@@ -752,13 +765,23 @@ func _check_loads(path: String) -> void:
 	_problem(path, 0, "%s%s" % ["Godot cannot load all of it" if whole else "the script does not compile" if path.ends_with(".gd") else "Godot cannot load it", ": " + why if why != "" else ""])
 
 
-## Two scenes whose scripts preload each other: Godot reports nothing, and one of
-## the two scripts is left with an empty scene.
+## A script that preloads a scene or a resource which needs that script to load:
+## Godot reports nothing, and leaves the script with an empty one.
 func _check_preloads(path: String, script: GDScript) -> void:
 	var constants := script.get_script_constant_map() if script != null else {}
 	for name: String in constants:
-		if constants[name] is PackedScene and (constants[name] as PackedScene).get_state().get_node_count() == 0:
-			_problem(path, 0, "the scene preloaded as %s is empty: that scene needs this script to load, in a circle. Use load() in one of them, at the moment it is needed" % name)
+		if _is_emptied(constants[name]):
+			_problem(path, 0, "what is preloaded as %s is empty: it needs this script to load, in a circle. Use load() in one of them, at the moment it is needed" % name)
+
+
+## A preloaded resource knows its file, however little is in it; an emptied one does
+## not. A scene that preloads itself does not either, and is whole.
+func _is_emptied(value: Variant) -> bool:
+	if value is Array or value is Dictionary:
+		return (value if value is Array else value.values()).any(_is_emptied)
+	if value is PackedScene:
+		return (value as PackedScene).get_state().get_node_count() == 0
+	return value is Resource and not value is Script and value.resource_path == ""
 
 
 # ----- what Godot read, against what it knows of its types -----------------------

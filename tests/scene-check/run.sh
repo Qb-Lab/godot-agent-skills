@@ -193,6 +193,30 @@ saved_by_the_editor() { mkdir -p editor; cp "$HERE"/editor/* editor/; }
 scene() { # file, its script, more resources, more lines of the root
   printf '[gd_scene format=3]\n\n[ext_resource type="Script" path="res://%s" id="1"]\n%s\n\n[node name="R" type="Node2D"]\nscript = ExtResource("1")\n%s\n' "$2" "${3:-}" "${4:-}" > "$1"
 }
+gun() { # folder of the scripts, folder of the scenes; shot.gd is the caller's
+  mkdir -p "$1" "$2"; printf 'class_name Gun\nextends Resource\n@export var shot: PackedScene\n@export var damage := 1\n' > "$1/gun.gd"
+  printf '[gd_resource type="Resource" script_class="Gun" format=3]\n\n[ext_resource type="Script" path="res://%s/gun.gd" id="1"]\n[ext_resource type="PackedScene" path="res://%s/shot.tscn" id="2"]\n\n[resource]\nscript = ExtResource("1")\nshot = ExtResource("2")\ndamage = 7\n' "$1" "$2" > "$2/gun.tres"
+  scene "$2/shot.tscn" "$1/shot.gd"
+}
+# The same project as a game uses it: each scene made, and what its script preloads read.
+reads() { # name of the case just judged, folder of the scenes
+  wanted "$1" || return 0
+  cat > "$P/reads.gd" <<GD
+extends SceneTree
+func _initialize() -> void:
+	var made := {}
+	for name in ["player", "bullet", "blob", "deck", "card", "shot", "all"]:
+		made[name] = load("res://$2/%s.tscn" % name).instantiate()
+	var whole: bool = made.player.BULLET.instantiate().get_script() != null and made.blob.ME.instantiate().get_script() != null
+	whole = whole and made.deck.CARD.instantiate().get_script() != null and made.card.DECK.new() is Node2D
+	whole = whole and made.shot.NOTE.get_meta("note") == 4 and made.shot.gun().damage == 7 and made.shot.gun().shot.instantiate() != null
+	print("READS ", whole)
+	quit()
+GD
+  ran=$((ran + 1))
+  if timeout 60 "$GODOT" --headless --path "$P" --script res://reads.gd 2>&1 | grep -q 'READS true'; then echo "ok    $1, and it plays"
+  else wrong=$((wrong + 1)); echo "WRONG $1: what it preloads is not whole in a game"; fi
+}
 need_each_other() { # folder of the scripts, folder of the scenes
   local a="$1" b="$2"; mkdir -p "$a" "$b"
   printf 'class_name Player\nextends Node2D\nconst BULLET := preload("res://%s/bullet.tscn")\n' "$b" > "$a/player.gd"
@@ -202,10 +226,9 @@ need_each_other() { # folder of the scripts, folder of the scenes
   printf 'extends Node2D\nconst ME := preload("res://%s/blob.tscn")\n' "$b" > "$a/blob.gd"; scene "$b/blob.tscn" "$a/blob.gd"
   printf 'class_name Deck\nextends Node2D\nconst CARD := preload("res://%s/card.tscn")\n' "$b" > "$a/deck.gd"; scene "$b/deck.tscn" "$a/deck.gd"
   printf 'extends Node2D\nconst DECK := preload("res://%s/deck.gd")\n' "$a" > "$a/card.gd"; scene "$b/card.tscn" "$a/card.gd"
-  # A resource with a script, that names the scene whose script uses it.
-  printf 'class_name Gun\nextends Resource\n@export var shot: PackedScene\n' > "$a/gun.gd"
-  printf '[gd_resource type="Resource" script_class="Gun" format=3]\n\n[ext_resource type="Script" path="res://%s/gun.gd" id="1"]\n[ext_resource type="PackedScene" path="res://%s/shot.tscn" id="2"]\n\n[resource]\nscript = ExtResource("1")\nshot = ExtResource("2")\n' "$a" "$b" > "$b/gun.tres"
-  printf 'extends Node2D\nconst GUN := preload("res://%s/gun.tres")\n' "$b" > "$a/shot.gd"; scene "$b/shot.tscn" "$a/shot.gd"
+  # A resource that names the scene whose script uses it, by load(), and one with nothing in it but a note.
+  gun "$a" "$b"; printf '[gd_resource type="Resource" format=3]\n\n[resource]\nmetadata/note = 4\n' > "$b/note.tres"
+  printf 'extends Node2D\nconst NOTE := preload("res://%s/note.tres")\nfunc gun() -> Gun:\n\treturn load("res://%s/gun.tres")\n' "$b" "$b" > "$a/shot.gd"
   # One that uses the others: what is wrong with them only by order must not spread to it.
   printf '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://%s/bullet.tscn" id="1"]\n\n[node name="All" type="Node2D"]\n\n[node name="B" parent="." instance=ExtResource("1")]\n\n[connection signal="gone" from="B" to="B" method="fly"]\n' "$b" > "$b/all.tscn"
   # And classes that name each other, and an autoload that uses both and is used by them.
@@ -244,9 +267,9 @@ healthy with-a-bom with_a_bom
 healthy project-inside project_inside
 healthy saved-by-godot saved_by_godot
 healthy saved-by-the-editor saved_by_the_editor
-healthy script-folder-first script_folder_first
-healthy scene-folder-first scene_folder_first
-healthy in-one-folder in_one_folder
+healthy script-folder-first script_folder_first; reads script-folder-first z_scenes
+healthy scene-folder-first scene_folder_first; reads scene-folder-first a_scenes
+healthy in-one-folder in_one_folder; reads in-one-folder things
 healthy signal-made-by-the-script signal_made_by_the_script
 healthy editor-node-in-a-tool editor_node_in_a_tool
 
@@ -380,7 +403,24 @@ scenes_export_each_other() {
 preload_gone() { script_folder_first; rm z_scenes/bullet.tscn; }
 preload_damaged() { script_folder_first; head -c 120 z_scenes/bullet.tscn > x; mv x z_scenes/bullet.tscn; }
 preload_lost_its_picture() { script_folder_first; echo words > ui/fake.png; scene z_scenes/bullet.tscn a_scripts/bullet.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; }
-# Loaded by Godot before the check can listen.
+# A resource that names the scene whose script preloads it.
+needs_its_gun() { gun arms arms; printf 'extends Node2D\n%s\n' "$1" > arms/shot.gd; }
+resource_and_scene() { needs_its_gun 'const GUN := preload("res://arms/gun.tres")'; }
+resource_and_scene_held() { resource_and_scene; change levels/level.tscn 's#^\[ext_resource type="Theme".*#&\n[ext_resource type="Resource" path="res://arms/gun.tres" id="9"]#; s#^\[node name="Level".*#&\nmetadata/gun = ExtResource("9")#'; }
+resource_in_a_list() { resource_and_scene_held; needs_its_gun 'const GUNS := [{"first": preload("res://arms/gun.tres")}]'; }
+# One of Godot's own types is emptied too.
+tiles_and_scene() {
+  mkdir -p arms; printf 'extends Node2D\nconst TILES := preload("res://arms/tiles.tres")\n' > arms/tile.gd; scene arms/tile.tscn arms/tile.gd
+  printf '[gd_resource type="TileSet" format=3]\n\n[ext_resource type="PackedScene" path="res://arms/tile.tscn" id="1"]\n\n[sub_resource type="TileSetScenesCollectionSource" id="2"]\nscenes/1/scene = ExtResource("1")\n\n[resource]\nsources/0 = SubResource("2")\n' > arms/tiles.tres
+}
+# One other order that never ends. It takes a minute.
+order_hangs() {
+  ext_gone_in_silence; printf 'extends Node2D\nstatic var x := wait()\nstatic func wait() -> int:\n\twhile OS.get_cmdline_user_args().has("order"):\n\t\tpass\n\treturn 1\n' > duel/hang.gd
+  change project.godot 's#^run/main_scene.*##'
+}
+ext_gone_in_silence() { mkdir -p duel; echo words > ui/fake.png; scene duel/a.tscn duel/hang.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; }
+# Loaded by Godot before the check can listen, and kept.
+autoload_keeps_a_scene() { autoload_lost_its_picture; change project.godot '/^Hud=/d'; echo 'const HUD := preload("res://hud.tscn")' >> score.gd; }
 autoload_lost_its_picture() { echo words > ui/fake.png; scene hud.tscn actors/flyer.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; change project.godot 's#^Score=.*#&\nHud="*res://hud.tscn"#'; }
 main_scene_lost_its_picture() { echo words > ui/fake.png; change levels/level.tscn 's#^\[ext_resource type="Theme".*#&\n[ext_resource type="Texture2D" path="res://ui/fake.png" id="9"]#'; }
 broken scenes-preload-each-other scenes_preload_each_other 'is empty: that scene needs this script to load, in a circle'
@@ -389,6 +429,12 @@ broken preload-gone preload_gone 'a_scripts/player.gd: the script does not compi
 broken preload-damaged preload_damaged 'z_scenes/bullet.tscn: '
 broken preload-lost-its-picture preload_lost_its_picture 'z_scenes/bullet.tscn: Godot cannot load all of it'
 broken autoload-lost-its-picture autoload_lost_its_picture 'hud.tscn: Godot cannot load all of it'
+broken autoload-keeps-a-scene autoload_keeps_a_scene 'hud.tscn: Godot cannot load all of it'
+broken resource-and-scene resource_and_scene 'arms/shot.'
+broken resource-and-scene-held resource_and_scene_held 'arms/shot.gd: what is preloaded as GUN is empty'
+broken resource-in-a-list resource_in_a_list 'arms/shot.gd: what is preloaded as GUNS is empty'
+broken tiles-and-scene tiles_and_scene 'arms/tile.'
+broken order-hangs order_hangs 'duel/a.tscn: Godot cannot load all of it'
 broken main-scene-lost-its-picture main_scene_lost_its_picture 'levels/level.tscn: Godot cannot load all of it'
 broken addon-autoloaded-broken addon_autoloaded_broken 'addons/log/log.gd: the script does not compile'
 broken ext-gone ext_gone 'levels/level.tscn:5: res://props/lantern.gltf is not there'
