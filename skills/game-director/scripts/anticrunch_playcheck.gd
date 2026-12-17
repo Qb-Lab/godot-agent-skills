@@ -2,15 +2,15 @@ extends SceneTree
 ## Plays the game for twenty seconds with scripted input and fails when it does
 ## not hold up: no main scene, a scene that does not load, a scene that is gone
 ## before the time is up, or any script or shader error on the way. Copied into
-## the game project as tools/kiln_playcheck.gd by the game-director skill; Kiln
+## the game project as tools/anticrunch_playcheck.gd by the game-director skill; Anticrunch
 ## runs it as the done-check of every code and level item.
 ##
-##   "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd
-##   "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd -- res://levels/level_2.tscn
+##   "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
+##   "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd -- res://levels/level_2.tscn
 ##
 ## With --headless and --fixed-fps the twenty seconds are game time and pass in
 ## a second or two. It draws nothing there: that the game can be seen is what
-## tools/kiln_capture.gd proves. It needs Godot 4.5 or newer (the Logger class).
+## tools/anticrunch_capture.gd proves. It needs Godot 4.5 or newer (the Logger class).
 
 const PLAY_SECONDS := 20.0
 ## Real seconds after which a game that makes no progress in game time is given up on.

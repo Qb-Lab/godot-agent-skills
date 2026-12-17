@@ -1,15 +1,15 @@
 # game-feel-review, in Godot
 
-**How the frames were taken.** `tools/kiln_capture.gd` in its `frames` mode ran the main scene
+**How the frames were taken.** `tools/anticrunch_capture.gd` in its `frames` mode ran the main scene
 in a window at 1280 by 720: Enter first, then each action of the project's input map held in
 turn for half a second (pause and menu actions left out). About twelve frames, evenly spread,
-are in `.kiln/work/playtest-<n>/frames/frame-NN.png`, with `frames.txt` beside them: one line
+are in `.anticrunch/work/playtest-<n>/frames/frame-NN.png`, with `frames.txt` beside them: one line
 per frame with its time and the action held.
 
 **To see that the game runs** (it writes nothing):
 
 ```bash
-"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd
+"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
 ```
 
 **Where the rules are.** The player's script (`.gd`) for buffering, coyote time and the

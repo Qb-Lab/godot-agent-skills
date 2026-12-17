@@ -99,5 +99,9 @@ for taken in gdscript-patterns godot-export; do
   esac
 done
 
+# --- the product's old name ----------------------------------------------------------
+# In no tracked file and no path. The branch names are a check of their own (--branches).
+bash "$ROOT/scripts/check-no-kiln.sh" || fail=1
+
 [ "$fail" -eq 0 ] && echo "all skills valid; control layer wired"
 exit "$fail"

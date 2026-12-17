@@ -1,8 +1,8 @@
 extends SceneTree
-## Copies Kiln's scripts that sit beside this file into the game project:
-## res://tools/kiln_playcheck.gd and res://tools/kiln_capture.gd, which check
-## and photograph every work item, res://tools/kiln_art.gd, which turns a
-## generated picture into what the game draws, and res://tools/kiln_export.gd,
+## Copies Anticrunch's scripts that sit beside this file into the game project:
+## res://tools/anticrunch_playcheck.gd and res://tools/anticrunch_capture.gd, which check
+## and photograph every work item, res://tools/anticrunch_art.gd, which turns a
+## generated picture into what the game draws, and res://tools/anticrunch_export.gd,
 ## which packs and checks the exported game. Run
 ## it from the project folder, by this file's full path:
 ##
@@ -10,7 +10,7 @@ extends SceneTree
 ##
 ## It overwrites the copies, which are never edited, and touches nothing else.
 
-const FILES := ["kiln_playcheck.gd", "kiln_capture.gd", "kiln_art.gd", "kiln_export.gd"]
+const FILES := ["anticrunch_playcheck.gd", "anticrunch_capture.gd", "anticrunch_art.gd", "anticrunch_export.gd"]
 
 
 func _init() -> void:
@@ -27,5 +27,5 @@ func _init() -> void:
 		out.store_string(text)
 		out.close()
 	if failed == 0:
-		print("INSTALL kiln tools: %d scripts -> tools" % FILES.size())
+		print("INSTALL anticrunch tools: %d scripts -> tools" % FILES.size())
 	quit(1 if failed > 0 else 0)

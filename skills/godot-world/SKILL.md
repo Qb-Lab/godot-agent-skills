@@ -39,7 +39,7 @@ changing its script and building again, never by editing the `.tscn` or the `.re
 ## Before you start
 
 - Godot's path is in `$GODOT_BIN`. If `"$GODOT_BIN" --version` fails, stop and tell the user to
-  set Godot's path in Kiln's Settings, under Tools. Always write `"$GODOT_BIN"` in double quotes.
+  set Godot's path in Anticrunch's Settings, under Tools. Always write `"$GODOT_BIN"` in double quotes.
 - The folder must hold a `project.godot`. If it does not, this is not a Godot project yet.
 - Read `world/WORLD.md` if it is there. It says which worlds exist and what state they are in.
 - Every command below is a plain `"$GODOT_BIN" ...` line, run from the project folder. Write
@@ -226,7 +226,7 @@ State is one of: built, picture taken, approved, to redo (and why).
   sun and environment, leave `w.lighting` out of the script and build again, since two
   `WorldEnvironment` nodes fight.
 
-## In a Kiln pipeline
+## In an Anticrunch pipeline
 
 The screenshot is what a picture gate shows:
 

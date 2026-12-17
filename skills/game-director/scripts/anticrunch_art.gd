@@ -1,10 +1,10 @@
 extends SceneTree
 ## Turns a generated picture into what the game draws. A generator's picture is
 ## never on the grid it was asked for, so everything here goes by where the
-## pixels are. Copied into the game project as tools/kiln_art.gd by the
+## pixels are. Copied into the game project as tools/anticrunch_art.gd by the
 ## game-director skill's install.gd. Run it from the project folder:
 ##
-##   "$GODOT_BIN" --headless --path . --script res://tools/kiln_art.gd -- <mode> <paths> [key=value ...]
+##   "$GODOT_BIN" --headless --path . --script res://tools/anticrunch_art.gd -- <mode> <paths> [key=value ...]
 ##
 ##   trim   <in.png> <out.png> [height=96]
 ##       One sprite, cut to what is drawn, and scaled to that height when given.

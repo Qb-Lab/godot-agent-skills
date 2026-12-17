@@ -9,4 +9,4 @@ godot --headless --path . --import && godot --headless --path . --quit
 ```
 
 In an Anticrunch work item the item's own check is the play-check the plan step copied into
-the project (`res://tools/kiln_playcheck.gd`): `godot-verify` first, then that.
+the project (`res://tools/anticrunch_playcheck.gd`): `godot-verify` first, then that.

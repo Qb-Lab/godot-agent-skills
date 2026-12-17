@@ -1,11 +1,11 @@
 extends SceneTree
 ## Packs and checks the Windows program Godot exported into build/windows/.
-## Copied into the game project as tools/kiln_export.gd by the game-director
-## skill; the game-export skill runs it, and Kiln runs it as the done-check of
+## Copied into the game project as tools/anticrunch_export.gd by the game-director
+## skill; the game-export skill runs it, and Anticrunch runs it as the done-check of
 ## the export step.
 ##
-##   "$GODOT_BIN" --headless --path . --script res://tools/kiln_export.gd -- pack
-##   "$GODOT_BIN" --headless --path . --script res://tools/kiln_export.gd
+##   "$GODOT_BIN" --headless --path . --script res://tools/anticrunch_export.gd -- pack
+##   "$GODOT_BIN" --headless --path . --script res://tools/anticrunch_export.gd
 ##
 ## `pack` writes build/<name>-windows.zip with everything in build/windows/:
 ## the file a friend is sent. Without an argument it checks, and changes
