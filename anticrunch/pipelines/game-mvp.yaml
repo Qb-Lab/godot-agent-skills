@@ -26,6 +26,7 @@
 # items planned during the run), `review:` with a kind's `capture:` and
 # `shows:` (every item reviewed, with pictures), `review:` with `look:` (the
 # reviewer holds the look to the art bible and to art/concept/INDEX.md),
+# a `done` with `commands:` (several checks, one after the other),
 # `playtest:` (the game played and judged as a whole once every item has
 # ended, what it finds built as items), and `generates:` with the
 # tools `image`, `sound` and `music` (a session that may have a picture, a
@@ -47,10 +48,20 @@
 # The oldest Anticrunch that offers this file: the first one that moves a project
 # made with the old file names over to the names used here. An older app says to
 # update, and a run it has already started keeps the definition it started with.
+#
+# What the game is to be is agreed as a contract (`contract:`), and `delivers`
+# says what this pipeline can make of one: what a step or a kind below makes
+# and a check or a reviewer sees. Not here: 3D art and rigged
+# characters, which no kind below makes, and `save`, which nothing checks.
+# A must-have that is not in `delivers` is listed at the scope gate, and left
+# out only when the user says so. `tiers` is prototype alone until this file
+# has the checks a Polished MVP is held to. These keys need Anticrunch 0.2.0.
 app: 0.2.0
 id: game-mvp
 name: Godot game MVP
 engine: godot
+delivers: [code, level, art-2d, sfx, music, ui]
+tiers: [prototype]
 tools: [godot, godot-templates, ffmpeg, image, sound, music]
 requires: [art-agent-skills, game-agent-skills]
 
@@ -60,6 +71,8 @@ state:
   # Listed for the session to read when the work needs them.
   paths:
     - docs/design/GAME.md
+    - docs/design/CONTRACT.json
+    - docs/design/LOOK.json
     - docs/design/DECISIONS.md
     - docs/design/PRODUCTION.md
     - docs/design/ART-BIBLE.md
@@ -88,10 +101,12 @@ steps:
       game: docs/design/GAME.md
       propose: the smallest complete game (the "complete MVP" rule of scope-control), not a prototype and not a part of a game
       output: write "In" and "Cut, and why" under "Current MVP scope" in docs/design/GAME.md with design-record
+      contract: write the same scope to docs/design/CONTRACT.json (the section "The contract" of the task)
       reply: end with the two lists in your reply, so that the user can answer the gate from the chat
     gate:
       question: Is this the game to build?
       options: [Yes, { label: Revise, then: redo }]
+    contract: docs/design/CONTRACT.json
     done: { file: docs/design/GAME.md }
 
   - id: look
@@ -125,8 +140,8 @@ steps:
     # One session sees the whole game and builds none of it. It first writes
     # the user's choice of look into the art bible. It also copies Anticrunch's
     # scripts into the project's tools/ folder: the items below are checked
-    # and photographed with two of them, and art is cut to the game with the
-    # third.
+    # with two of them and photographed with a third, and art is cut to the
+    # game with a fourth.
     #
     # It runs again for every change the user asks for after the build, with
     # the user's words ("Planning a change" in the skill). Then, and only then,
@@ -136,6 +151,9 @@ steps:
     inputs:
       look: record the user's answer to "Which look?" in docs/design/ART-BIBLE.md first (the section "Record the look first" of the skill)
       game: docs/design/GAME.md, the agreed scope under "Current MVP scope"
+      contract: docs/design/CONTRACT.json is what was agreed. Cover every must-have of its requirements, and plan nothing that is under its exclusions, whatever the other files still say
+      spec: then write the approved look as the Look Spec, docs/design/LOOK.json, one entry for everything the player sees (the same section of the skill), and change it only when a change asks for another look
+      links: every item names what it makes, as the section "What each item makes" of the task says. Anticrunch refuses a plan that leaves a must-have or an entry of the look without an item
       kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable), art (generated pictures put into the game in place of a placeholder), audio (generated sound effects and music, put into the game)
       art: plan the core loop on placeholder shapes, one colour per role. Art and sound items come after it, each naming the placeholder it replaces
       output: write the items to .anticrunch/work/items.json and check them with check_items.gd, kinds code,level,art,audio
@@ -149,6 +167,10 @@ steps:
       # in the composer, run the plan step again with the user's words: it adds
       # items for the change, and only those are built.
       planner: plan
+      # The approved look as entries (`art-direction` has their form): the plan
+      # step writes it, every entry needs an item, and every session that builds
+      # or reviews is given it with its pictures. Only the plan step may change it.
+      lookSpec: docs/design/LOOK.json
       # Every item is judged by a fresh session that did not build it. Sent
       # back twice at most; after that the item is set aside and the run goes on.
       # The reviewer is also told the concepts of art/concept/INDEX.md and the
@@ -165,18 +187,28 @@ steps:
         capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> frames }
         shows: ['.anticrunch/work/<item>/frames/*.png']
       kinds:
-        # An item is done when the game plays for twenty seconds of game time
-        # with scripted input and no script error. Anticrunch then runs the game in a
+        # An item is done when two commands pass, whichever agent built it. The
+        # first imports the project and finds a broken scene, resource or script
+        # anywhere in it (the rule this repo's hooks hold a Claude session to,
+        # and nothing holds Codex to while it works). The second plays the game
+        # for twenty seconds of game time with scripted input and no script
+        # error. Anticrunch then runs the game in a
         # window and takes three pictures of it for the reviewer. `<item>` is
         # the item's id.
         code:
           skill: game-agent-skills/build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         level:
           skill: game-agent-skills/build-loop
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         # An art item has its pictures made with generate_image, cuts them to
@@ -189,7 +221,10 @@ steps:
         art:
           skill: asset-builder
           generates: [image]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
           capture: { command: godot --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png', '.anticrunch/work/<item>/board.png']
           review: game-agent-skills/asset-review
@@ -203,7 +238,10 @@ steps:
         audio:
           skill: art-agent-skills/sound-design
           generates: [sound, music]
-          done: { command: godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd }
+          done:
+            commands:
+              - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+              - godot --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
     gate:
       question: Play the game. Is this the MVP?
       options: [Yes, { label: Change something, then: redo }]

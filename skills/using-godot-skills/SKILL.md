@@ -17,6 +17,12 @@ The rules this pack exists to enforce are injected by hooks on every prompt, not
 skill. That is deliberate: a router skill only routes if it wins a triggering contest
 against every other pack's router, and two of them advertise harder than this one does.
 
+Their text is one file, `standing-rules.md` beside this one. The hook prints it, and
+Anticrunch gives the same file to a Codex session and to its own agent on the server, where
+no hook runs. In an Anticrunch work item the rules on scene files and on verifying are
+checked as well, whatever agent built it: `game-director/scripts/anticrunch_scenecheck.gd`
+and the play-check are the item's done-check.
+
 See `hooks/` in the pack root. What it does:
 
 | Hook | Event | Effect |
@@ -26,8 +32,7 @@ See `hooks/` in the pack root. What it does:
 | `require-verify.sh` | `Stop` | Blocks ending the turn while Godot source changed and nothing was verified |
 | `verify-baseline.sh` | `SessionStart` | Marks the verification baseline for the session |
 
-If the hooks are not installed, this skill is the fallback and you should apply its rules
-by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
+If the hooks are not installed, read `standing-rules.md` and apply its rules by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
 
 ## What this pack owns
 

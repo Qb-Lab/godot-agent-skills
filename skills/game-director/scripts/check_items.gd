@@ -11,8 +11,16 @@ const MAX_ITEMS := 80
 const MAX_SPEC := 4000
 const MAX_TITLE := 120
 const MAX_LINE := 500
+const ASSET_KINDS: Array[String] = ["image", "sound", "music", "model", "pack", "other"]
+## The kinds of item that can have files made: each says which, or [] for none.
+const MAKERS: Array[String] = ["art", "audio"]
 
 var _problems: PackedStringArray = []
+## Every asset declared so far, as [id, path]: one asset has one id and one path.
+var _assets: Array = []
+var _id_rule := RegEx.create_from_string("^[a-z0-9][a-z0-9-]*$")
+var _need_rule := RegEx.create_from_string("^(R-[0-9]{3,6}|STATE-[a-z]{1,20})$")
+var _look_rule := RegEx.create_from_string("^LOOK-[A-Z]{2,12}-[a-z0-9][a-z0-9-]{0,59}$")
 
 
 func _init() -> void:
@@ -37,7 +45,6 @@ func _init() -> void:
 	if items.size() > MAX_ITEMS:
 		_problems.append("it has %d items; a work step takes at most %d" % [items.size(), MAX_ITEMS])
 	var seen := {}
-	var id_rule := RegEx.create_from_string("^[a-z0-9][a-z0-9-]*$")
 	for index in items.size():
 		var raw: Variant = items[index]
 		if not (raw is Dictionary):
@@ -46,7 +53,7 @@ func _init() -> void:
 		var item: Dictionary = raw
 		var id: Variant = item.get("id")
 		var where := 'item "%s": ' % id if _text(id) else "item %d: " % (index + 1)
-		if not _text(id) or id_rule.search(id) == null:
+		if not _text(id) or _id_rule.search(id) == null:
 			_problems.append(where + "`id` must be lower-case letters, digits and dashes")
 		elif seen.has(id):
 			_problems.append(where + "this `id` is used by an earlier item")
@@ -75,6 +82,7 @@ func _init() -> void:
 		var milestone: Variant = item.get("milestone")
 		if milestone != null and (not _text(milestone) or (milestone as String).length() > MAX_TITLE):
 			_problems.append(where + "`milestone` must be a short name")
+		_check_links(item, where)
 		if _text(id):
 			seen[id] = true
 	if _problems.is_empty():
@@ -84,6 +92,64 @@ func _init() -> void:
 	for problem in _problems:
 		printerr("ITEMS: " + problem)
 	quit(1)
+
+
+## What an item makes: ids of the contract, ids of the Look Spec, and the files
+## it has made. Whether the ids are known is Anticrunch's to say.
+func _check_links(item: Dictionary, where: String) -> void:
+	if not _ids(item.get("reqs", []), _need_rule):
+		_problems.append(where + "`reqs` must be a list of ids of the contract, such as R-001 or STATE-title")
+	if not _ids(item.get("look", []), _look_rule):
+		_problems.append(where + "`look` must be a list of ids of the Look Spec, such as LOOK-CHAR-hero")
+	var assets: Variant = item.get("assets")
+	if assets == null:
+		if MAKERS.has(item.get("kind")):
+			_problems.append(where + "`assets` is missing: list the files it is to have made, or [] when it makes none")
+		return
+	if not (assets is Array):
+		_problems.append(where + "`assets` must be a list")
+		return
+	for index in (assets as Array).size():
+		var asset: Dictionary = assets[index] if assets[index] is Dictionary else {}
+		var id: Variant = asset.get("id")
+		var named := _text(id) and _id_rule.search(id) != null and (id as String).length() <= 60
+		var which := where + ('asset "%s": ' % id if named else "asset %d: " % (index + 1))
+		if not named:
+			_problems.append(which + "`id` must be lower-case letters, digits and dashes, at most 60")
+		if not ASSET_KINDS.has(asset.get("kind")):
+			_problems.append(which + "`kind` must be one of: %s" % ", ".join(ASSET_KINDS))
+		var path: Variant = asset.get("path")
+		if not _in_project(path):
+			_problems.append(which + "`path` must be a file inside the project, such as art/hero.png")
+		elif named:
+			for other: Array in _assets:
+				if (other[0] == id) != ((other[1] as String).to_lower() == (path as String).to_lower()):
+					_problems.append(which + '%s is also "%s" at %s: one asset has one id and one path' % [path, other[0], other[1]])
+					break
+			_assets.append([id, path])
+
+
+func _ids(value: Variant, rule: RegEx) -> bool:
+	if not (value is Array):
+		return false
+	for one: Variant in value:
+		if not (one is String) or rule.search(one) == null:
+			return false
+	return true
+
+
+## A file of the project, not in git's folder or Anticrunch's.
+func _in_project(value: Variant) -> bool:
+	if not _text(value):
+		return false
+	var path := value as String
+	if path.contains("\\") or path.contains(":") or path != path.strip_edges():
+		return false
+	var parts := path.split("/")
+	for part in parts:
+		if part in ["", ".", ".."]:
+			return false
+	return not (parts[0].to_lower() in [".git", ".anticrunch"])
 
 
 func _text(value: Variant) -> bool:
