@@ -123,6 +123,7 @@ picture = ExtResource("3")
 target = NodePath("Later")
 speed = 60 ; a comment after a value, with a # and // and a "
 metadata/link = "http://x/#y // z"
+metadata/a#b = 4
 
 [node name="Later" parent="." instance_placeholder="res://actors/walker.tscn"]
 
@@ -187,6 +188,39 @@ GD
 }
 # What only the editor writes, and what earlier versions of Godot 4 wrote.
 saved_by_the_editor() { mkdir -p editor; cp "$HERE"/editor/* editor/; }
+# Scripts and scenes that need each other, in folders where the script comes first,
+# where the scene does, and where they lie together. Every one works in a game.
+scene() { # file, its script, more resources, more lines of the root
+  printf '[gd_scene format=3]\n\n[ext_resource type="Script" path="res://%s" id="1"]\n%s\n\n[node name="R" type="Node2D"]\nscript = ExtResource("1")\n%s\n' "$2" "${3:-}" "${4:-}" > "$1"
+}
+need_each_other() { # folder of the scripts, folder of the scenes
+  local a="$1" b="$2"; mkdir -p "$a" "$b"
+  printf 'class_name Player\nextends Node2D\nconst BULLET := preload("res://%s/bullet.tscn")\n' "$b" > "$a/player.gd"
+  printf 'class_name Bullet\nextends Node2D\nsignal gone\nvar shooter: Player\nfunc fly() -> void:\n\tpass\n' > "$a/bullet.gd"
+  scene "$b/player.tscn" "$a/player.gd"; scene "$b/bullet.tscn" "$a/bullet.gd"
+  # A scene whose script makes more of it.
+  printf 'extends Node2D\nconst ME := preload("res://%s/blob.tscn")\n' "$b" > "$a/blob.gd"; scene "$b/blob.tscn" "$a/blob.gd"
+  printf 'class_name Deck\nextends Node2D\nconst CARD := preload("res://%s/card.tscn")\n' "$b" > "$a/deck.gd"; scene "$b/deck.tscn" "$a/deck.gd"
+  printf 'extends Node2D\nconst DECK := preload("res://%s/deck.gd")\n' "$a" > "$a/card.gd"; scene "$b/card.tscn" "$a/card.gd"
+  # A resource with a script, that names the scene whose script uses it.
+  printf 'class_name Gun\nextends Resource\n@export var shot: PackedScene\n' > "$a/gun.gd"
+  printf '[gd_resource type="Resource" script_class="Gun" format=3]\n\n[ext_resource type="Script" path="res://%s/gun.gd" id="1"]\n[ext_resource type="PackedScene" path="res://%s/shot.tscn" id="2"]\n\n[resource]\nscript = ExtResource("1")\nshot = ExtResource("2")\n' "$a" "$b" > "$b/gun.tres"
+  printf 'extends Node2D\nconst GUN := preload("res://%s/gun.tres")\n' "$b" > "$a/shot.gd"; scene "$b/shot.tscn" "$a/shot.gd"
+  # One that uses the others: what is wrong with them only by order must not spread to it.
+  printf '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://%s/bullet.tscn" id="1"]\n\n[node name="All" type="Node2D"]\n\n[node name="B" parent="." instance=ExtResource("1")]\n\n[connection signal="gone" from="B" to="B" method="fly"]\n' "$b" > "$b/all.tscn"
+  # And classes that name each other, and an autoload that uses both and is used by them.
+  printf 'class_name Cat\nextends Node\nvar foe: Dog\nfunc at(d: Dog) -> Cat:\n\treturn d.foe\n' > "$a/cat.gd"
+  printf 'class_name Dog\nextends Node\nvar foe: Cat\nfunc at(c: Cat) -> Dog:\n\treturn c.foe\n' > "$a/dog.gd"
+  printf 'extends Node\nvar points := 0\nvar last: Bullet\nconst WALKER := preload("res://actors/walker.tscn")\n' > score.gd
+}
+script_folder_first() { need_each_other a_scripts z_scenes; }
+scene_folder_first() { need_each_other z_scripts a_scenes; }
+in_one_folder() { need_each_other things things; }
+signal_made_by_the_script() {
+  mkdir -p odd; printf 'extends Node2D\nfunc _init() -> void:\n\tadd_user_signal("blown")\n' > odd/horn.gd
+  scene odd/horn.tscn odd/horn.gd '' '[connection signal="blown" from="." to="." method="queue_free"]'
+}
+editor_node_in_a_tool() { mkdir -p dev; printf '[gd_scene format=3]\n\n[node name="T" type="EditorFileDialog"]\n' > dev/tool.tscn; }
 # Its class is used by the game too.
 addon_autoloaded() {
   mkdir -p addons/log; printf 'class_name LogBook\nextends Node\n' > addons/log/log.gd
@@ -210,6 +244,11 @@ healthy with-a-bom with_a_bom
 healthy project-inside project_inside
 healthy saved-by-godot saved_by_godot
 healthy saved-by-the-editor saved_by_the_editor
+healthy script-folder-first script_folder_first
+healthy scene-folder-first scene_folder_first
+healthy in-one-folder in_one_folder
+healthy signal-made-by-the-script signal_made_by_the_script
+healthy editor-node-in-a-tool editor_node_in_a_tool
 
 # ----- broken --------------------------------------------------------------------
 
@@ -280,6 +319,11 @@ slip comment-slashes "$ROOT"'script = ExtResource("3")
 speed = 60.0' 'levels/boss.tscn:9: "// fast" is no comment'
 slip comment-after-a-value "$ROOT"'position = Vector2(1, 2) # left
 rotation = 1.0' 'levels/boss.tscn:8: "# left" is no comment'
+slip comment-glued-to-a-number "$ROOT"'rotation = 1.5#fast
+position = Vector2(3, 4)' 'levels/boss.tscn:8: "#fast" is no comment'
+slip comment-glued-to-a-bracket "$ROOT"'script = ExtResource("3")
+position = Vector2(3, 4)//fast
+speed = 60.0' 'levels/boss.tscn:9: "//fast" is no comment'
 slip no-equals-sign "$ROOT"'position: Vector2(1, 2)
 rotation = 1.0' 'levels/boss.tscn:8: "position: Vector2(1, 2)" is no property'
 slip script-a-path "$ROOT"'script = "res://actors/walker.gd"' 'levels/boss.tscn:7: the node "Boss": its script is "res://actors/walker.gd"'
@@ -322,6 +366,30 @@ broken picture-of-words picture_of_words 'levels/boss.tscn: Godot cannot load al
 broken picture-a-text picture_a_text 'levels/boss.tscn: Godot cannot load all of it'
 broken scene-holds-itself holds_itself 'levels/boss.tscn: Godot cannot load all of it'
 broken scenes-hold-each-other hold_each_other 'Godot cannot load all of it'
+# Godot says nothing at all about this one, in any order.
+scenes_preload_each_other() {
+  mkdir -p duel; printf 'extends Node2D\nconst B := preload("res://duel/b.tscn")\n' > duel/a.gd; printf 'extends Node2D\nconst A := preload("res://duel/a.tscn")\n' > duel/b.gd
+  scene duel/a.tscn duel/a.gd; scene duel/b.tscn duel/b.gd
+}
+# The pattern of two levels with a door to each other.
+scenes_export_each_other() {
+  mkdir -p duel; printf 'extends Node2D\n@export var next: PackedScene\n' > duel/door.gd
+  scene duel/a.tscn duel/door.gd '[ext_resource type="PackedScene" path="res://duel/b.tscn" id="2"]' 'next = ExtResource("2")'
+  scene duel/b.tscn duel/door.gd '[ext_resource type="PackedScene" path="res://duel/a.tscn" id="2"]' 'next = ExtResource("2")'
+}
+preload_gone() { script_folder_first; rm z_scenes/bullet.tscn; }
+preload_damaged() { script_folder_first; head -c 120 z_scenes/bullet.tscn > x; mv x z_scenes/bullet.tscn; }
+preload_lost_its_picture() { script_folder_first; echo words > ui/fake.png; scene z_scenes/bullet.tscn a_scripts/bullet.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; }
+# Loaded by Godot before the check can listen.
+autoload_lost_its_picture() { echo words > ui/fake.png; scene hud.tscn actors/flyer.gd '[ext_resource type="Texture2D" path="res://ui/fake.png" id="2"]'; change project.godot 's#^Score=.*#&\nHud="*res://hud.tscn"#'; }
+main_scene_lost_its_picture() { echo words > ui/fake.png; change levels/level.tscn 's#^\[ext_resource type="Theme".*#&\n[ext_resource type="Texture2D" path="res://ui/fake.png" id="9"]#'; }
+broken scenes-preload-each-other scenes_preload_each_other 'is empty: that scene needs this script to load, in a circle'
+broken scenes-export-each-other scenes_export_each_other 'duel/a.tscn: Godot cannot load all of it'
+broken preload-gone preload_gone 'a_scripts/player.gd: the script does not compile'
+broken preload-damaged preload_damaged 'z_scenes/bullet.tscn: '
+broken preload-lost-its-picture preload_lost_its_picture 'z_scenes/bullet.tscn: Godot cannot load all of it'
+broken autoload-lost-its-picture autoload_lost_its_picture 'hud.tscn: Godot cannot load all of it'
+broken main-scene-lost-its-picture main_scene_lost_its_picture 'levels/level.tscn: Godot cannot load all of it'
 broken addon-autoloaded-broken addon_autoloaded_broken 'addons/log/log.gd: the script does not compile'
 broken ext-gone ext_gone 'levels/level.tscn:5: res://props/lantern.gltf is not there'
 broken ext-gone-uid-too ext_gone_uid_too 'res://actors/runner.gd is not there and no file has uid://xvbgl12vsrqa'

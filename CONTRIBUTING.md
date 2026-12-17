@@ -53,7 +53,7 @@ through reaches the user. Every rule in it has a broken copy that must fail, and
 project must pass from a first import:
 
 ```bash
-GODOT_BIN=/path/to/godot tests/scene-check/run.sh                  # about seven minutes
+GODOT_BIN=/path/to/godot tests/scene-check/run.sh                  # about ten minutes
 GODOT_BIN=/path/to/godot tests/scene-check/run.sh -- /path/to/game # real games too, on a copy
 ```
 

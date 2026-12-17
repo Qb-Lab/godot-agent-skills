@@ -33,6 +33,12 @@ extends SceneTree
 ## What Godot read of a scene (SceneState) and what it knows of its own types
 ## (ClassDB) say the same; the only objects made are bare ones of Godot's types.
 ##
+## What Godot makes of a file can depend on what it loaded before: a script loaded
+## ahead of the scene that uses it, and that it preloads itself, leaves the scene
+## without its script, and the other way round all is well. So the main scene is
+## loaded first, then the other scenes, then the scripts; and what is found then
+## counts only when no order is free of it (_stands).
+##
 ## Exit 0 and "SCENECHECK passed", or 1 and one line for each problem. It needs
 ## Godot 4.5 or newer (the Logger class).
 ##
@@ -50,6 +56,8 @@ extends SceneTree
 const SELF := "res://tools/anticrunch_scenecheck.gd"
 const PASSED := "SCENECHECK passed"
 const MAX_SHOWN := 30
+## How long findings are tried in other orders once one is certain.
+const DOUBT_MSEC := 60000
 ## What Godot says when a file, or something it needs, cannot be read.
 const LOADING: Array[String] = ["Parse Error", "Failed loading", "Failed to load", "No loader found", "Error loading", "Can't load", "Cannot load", "Cannot open", "Can't open", "Unable to open", "Cannot get class"]
 ## What to do about a wrong uid: a file Godot saves headless gets the right ones, or none.
@@ -99,6 +107,8 @@ var _file_of := {}
 var _own_uid := {}
 var _trees := {}
 var _renamed := {}
+## The nodes of each scene asked about by their paths: { scene, at: { path: index } }.
+var _places := {}
 ## Whether there are scripts in C# and this Godot has none: it then says of their
 ## nodes that they have no script, so what one lacks is no finding.
 var _blind_to_csharp := false
@@ -106,13 +116,17 @@ var _blind_to_csharp := false
 var _autoloaded := {}
 ## The properties of each of Godot's own types that was asked about.
 var _known := {}
-var _tokens := RegEx.create_from_string("\"|\\n|;|(?<=\\s)(?:#|//)|[\\[\\](){}]|\\b(?:ExtResource|SubResource)\\b")
+var _tokens := RegEx.create_from_string("\"|\\n|;|#|//|[\\[\\](){}]|\\b(?:ExtResource|SubResource)\\b")
+var _complaint := RegEx.create_from_string("(res://[^:\\n]+):\\d+ - Parse Error")
 var _number := RegEx.create_from_string("\\d")
 var _ref := RegEx.create_from_string("(ExtResource|SubResource)\\s*\\(\\s*(?:\"((?:[^\"\\\\]|\\\\.)*)\"|(\\d+))\\s*\\)")
 
 
 func _initialize() -> void:
-	if OS.get_cmdline_user_args().has("check"):
+	var args := OS.get_cmdline_user_args()
+	if args.has("order"):
+		_check_order(args.slice(args.find("order") + 1))
+	elif args.has("check"):
 		_check()
 	else:
 		_import_then_check()
@@ -147,22 +161,47 @@ func _import_then_check() -> void:
 	quit(1)
 
 
-func _check() -> void:
+func _look() -> void:
 	OS.add_logger(_errors)
 	_list("res://")
 	_index_uids()
 	_check_autoloads()
 	_blind_to_csharp = not ClassDB.class_exists("CSharpScript") and _files.keys().any(func(path: String) -> bool: return path.ends_with(".cs"))
+
+
+func _check() -> void:
+	_look()
+	# What is wrong in a file's text is wrong in any order.
+	var broken := {}
 	var scenes := 0
 	var scripts := 0
 	for path: String in _files:
 		if _is_text(path) and not _is_others(path):
 			scenes += 1
+			var before := _problems.size()
 			_check_text(path)
-	for path: String in _files:
-		if not _is_others(path) and (_is_text(path) or path.ends_with(".gd")):
-			scripts += 1 if path.ends_with(".gd") else 0
-			_check_loads(path)
+			if _problems.size() > before:
+				broken[path] = true
+	var main := _main_scene()
+	var order: Array = _files.keys().filter(func(path: String) -> bool: return not _is_others(path) and (_is_text(path) or path.ends_with(".gd")))
+	scripts = order.filter(func(path: String) -> bool: return path.ends_with(".gd")).size()
+	var sure := _problems
+	var doubts := {}
+	for turn in 4:
+		for path: String in order:
+			if turn == (0 if path == main else 1 if path.ends_with(".tscn") else 3 if path.ends_with(".gd") else 2):
+				_problems = []
+				_check_loads(path)
+				if not _problems.is_empty():
+					doubts[path] = _problems
+	_problems = sure
+	var started := Time.get_ticks_msec()
+	for path: String in doubts:
+		# Once something is certain the check has failed: the rest is looked at for a while only.
+		if broken.has(path):
+			_problems.append_array(doubts[path])
+		elif _problems.is_empty() or Time.get_ticks_msec() - started < DOUBT_MSEC:
+			_problems.append_array(_stands(path, doubts[path], main))
 	if _problems.is_empty():
 		print("%s: %d scenes and resources, %d scripts" % [PASSED, scenes, scripts])
 		quit(0)
@@ -173,6 +212,63 @@ func _check() -> void:
 	if _problems.size() > MAX_SHOWN:
 		print("  - and %d more" % (_problems.size() - MAX_SHOWN))
 	quit(1)
+
+
+## What of these findings about a file is left when a fresh Godot loads it by itself,
+## after the main scene, and after each file that Godot named in its complaint.
+## Nothing, when one of these orders is free of every finding: then it was the
+## order of this check. The main scene is always the first a game loads, so for it
+## no other order counts.
+func _stands(path: String, found: PackedStringArray, main: String) -> PackedStringArray:
+	var orders := [[path]]
+	if main != "" and path != main:
+		orders.append([main, path])
+	var left := found
+	var at := 0
+	while at < orders.size():
+		var said: Array = []
+		var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", SELF, "--", "order"]
+		args.append_array(orders[at])
+		var code := OS.execute(OS.get_executable_path(), args, said, true)
+		var lines: PackedStringArray = []
+		for line in str(said[0] if said.size() > 0 else "").split("\n"):
+			if code == 0 and line.begins_with(PASSED):
+				return []
+			if line.begins_with("  - "):
+				lines.append(line.trim_prefix("  - ").strip_edges())
+		if at == 0:
+			# What another file's order put on top of it is left out, when that can be told.
+			var same := PackedStringArray(Array(found).filter(func(one: String) -> bool: return lines.has(one)))
+			left = same if not same.is_empty() else found
+		if path != main:
+			for named in _complaint.search_all("\n".join(found) + "\n" + "\n".join(lines)):
+				var other := named.get_string(1)
+				if other != path and _files.has(other) and orders.size() < 6 and not orders.has([other, path]):
+					orders.append([other, path])
+		at += 1
+	return left
+
+
+## Loads these files in this order, and fails on anything that is wrong by then.
+func _check_order(order: PackedStringArray) -> void:
+	_look()
+	_problems = []
+	for path in order:
+		_check_loads(path)
+	for path: String in _files:
+		if path.ends_with(".gd") and not _is_others(path) and ResourceLoader.has_cached(path):
+			_check_preloads(path, ResourceLoader.load(path) as GDScript)
+	for problem in _problems:
+		print("  - " + problem)
+	if _problems.is_empty():
+		print(PASSED)
+	quit(0 if _problems.is_empty() else 1)
+
+
+func _main_scene() -> String:
+	var main := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	main = _owner(main) if main.begins_with("uid://") else main
+	return main if _files.has(main) else ""
 
 
 func _problem(path: String, line: int, what: String) -> void:
@@ -364,6 +460,9 @@ func _parse_text(text: String) -> Dictionary:
 				fresh = true
 			";":
 				pos = _line_end(text, at)
+			"#", "//" when not props.is_empty() and at < props[-1].at and at > 0 and not text[at - 1] in [" ", "\t", "\n"]:
+				# In the name of a property, as in metadata/a#b.
+				pos = found.get_end()
 			"#", "//":
 				stray.append({"line": line, "what": "\"%s\" is no comment, only ; starts one: Godot reads it as part of the next property's name, and loses that property" % text.substr(at, _line_end(text, at) - at).left(60)})
 				pos = _line_end(text, at)
@@ -625,7 +724,10 @@ func _is_under(node: String, unseen: Dictionary) -> bool:
 
 func _check_loads(path: String) -> void:
 	_errors.take()
-	var loaded: Resource = ResourceLoader.load(path)
+	# One that is there already, for an autoload or for an earlier file, is read again:
+	# what Godot said of it then was not heard, or is another file's finding.
+	var again := _is_text(path) and ResourceLoader.has_cached(path)
+	var loaded: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE if again else ResourceLoader.CACHE_MODE_REUSE)
 	var said := _errors.take()
 	var script := loaded as GDScript
 	# The loaders' own words. What a setter says ("index is out of range") is also
@@ -639,6 +741,8 @@ func _check_loads(path: String) -> void:
 			_check_nodes(path, (loaded as PackedScene).get_state())
 		if _is_text(path):
 			_check_resources(path)
+		if script != null:
+			_check_preloads(path, script)
 		return
 	if script != null and said.is_empty():
 		# An earlier file needed it, and Godot said then what is wrong with it.
@@ -646,6 +750,15 @@ func _check_loads(path: String) -> void:
 		said = _errors.take()
 	var why := "; ".join(said.slice(0, 3)).replace("\n", " ")
 	_problem(path, 0, "%s%s" % ["Godot cannot load all of it" if whole else "the script does not compile" if path.ends_with(".gd") else "Godot cannot load it", ": " + why if why != "" else ""])
+
+
+## Two scenes whose scripts preload each other: Godot reports nothing, and one of
+## the two scripts is left with an empty scene.
+func _check_preloads(path: String, script: GDScript) -> void:
+	var constants := script.get_script_constant_map() if script != null else {}
+	for name: String in constants:
+		if constants[name] is PackedScene and (constants[name] as PackedScene).get_state().get_node_count() == 0:
+			_problem(path, 0, "the scene preloaded as %s is empty: that scene needs this script to load, in a circle. Use load() in one of them, at the moment it is needed" % name)
 
 
 # ----- what Godot read, against what it knows of its types -----------------------
@@ -683,12 +796,16 @@ func _check_connection(path: String, from: String, sign: String, to: String, met
 			line = section.line
 	var sender := _meet(state, from)
 	var receiver := _meet(state, to)
-	if sender.type != "" and not (_blind_to_csharp and sender.script == null) and not ClassDB.class_has_signal(sender.type, sign) and not (sender.script != null and sender.script.has_script_signal(sign)):
+	if sender.type != "" and not (_blind_to_csharp and sender.script == null) and not ClassDB.class_has_signal(sender.type, sign) and not (sender.script != null and (sender.script.has_script_signal(sign) or _adds_signals(sender.script))):
 		_problem(path, line, "the connection of \"%s\": the node \"%s\" has no such signal" % [sign, from if from != "" else "."])
 	if receiver.type == "" or (_blind_to_csharp and receiver.script == null) or ClassDB.class_has_method(receiver.type, method):
 		return
 	if receiver.script == null or not receiver.script.get_script_method_list().any(func(one: Dictionary) -> bool: return one.name == method):
 		_problem(path, line, "the connection of \"%s\" calls %s(), which the node \"%s\" does not have" % [sign, method, to if to != "" else "."])
+
+
+func _adds_signals(script: Script) -> bool:
+	return script != null and (script.source_code.contains("add_user_signal") or _adds_signals(script.get_base_script()))
 
 
 func _plain(node: NodePath) -> String:
@@ -702,32 +819,44 @@ func _meet(state: SceneState, node: String, depth := 0) -> Dictionary:
 	var unsure := {"type": "", "script": null}
 	if state == null or depth > 32:
 		return unsure
+	var places := _places_in(state)
 	var own: Variant = null
-	var above := ""
-	var holder := -1
-	for index in state.get_node_count():
-		var here := _plain(state.get_node_path(index))
-		if here == node:
-			for at in state.get_node_property_count(index):
-				if state.get_node_property_name(index, at) == &"script":
-					own = state.get_node_property_value(index, at)
-					if own != null and not own is GDScript:
-						return unsure
-			if state.get_node_type(index) != &"":
-				var type := str(state.get_node_type(index))
-				return {"type": _real_type(type), "script": own}
-		if state.get_node_instance(index) != null and (here == node or here == "" or node.begins_with(here + "/")) and here.length() >= above.length():
-			holder = index
-			above = here
-	if holder == -1:
-		return unsure
-	var met := _meet(state.get_node_instance(holder).get_state(), node.trim_prefix(above).trim_prefix("/"), depth + 1)
+	if places.has(node):
+		var index: int = places[node]
+		for at in state.get_node_property_count(index):
+			if state.get_node_property_name(index, at) == &"script":
+				own = state.get_node_property_value(index, at)
+				if own != null and not own is GDScript:
+					return unsure
+		if state.get_node_type(index) != &"":
+			return {"type": _real_type(str(state.get_node_type(index))), "script": own}
+	# The nearest node above it, or itself, that is an instance of a scene.
+	var above := node
+	while not (places.has(above) and state.get_node_instance(places[above]) != null):
+		if above == "":
+			return unsure
+		above = above.get_base_dir()
+	var met := _meet(state.get_node_instance(places[above]).get_state(), node.substr(above.length()).trim_prefix("/"), depth + 1)
 	if own != null:
 		met.script = own
 	return met
 
 
+func _places_in(state: SceneState) -> Dictionary:
+	var id := state.get_instance_id()
+	if not _places.has(id):
+		var at := {}
+		for index in state.get_node_count():
+			at[_plain(state.get_node_path(index))] = index
+		# The scene is kept, so that no other gets its id.
+		_places[id] = {"scene": state, "at": at}
+	return _places[id].at
+
+
 func _is_node_type(type: String) -> bool:
+	# The editor's own types are no nodes in a game, and a tool of the project may use them.
+	if ClassDB.class_exists(type) and ClassDB.class_get_api_type(type) in [ClassDB.API_EDITOR, ClassDB.API_EDITOR_EXTENSION]:
+		return true
 	if ClassDB.class_exists(type):
 		return ClassDB.is_parent_class(type, "Node") and ClassDB.can_instantiate(type)
 	# An extension that is not built for this computer: its types are unknown here only.
