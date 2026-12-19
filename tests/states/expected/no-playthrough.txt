@@ -1,0 +1,6 @@
+# No play-through: Enter, then the actions blindly; title, play and the loss are reached.
+playthrough-missing
+state-pause
+state-retry
+state-settings
+state-win

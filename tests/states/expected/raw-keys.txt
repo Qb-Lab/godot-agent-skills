@@ -1,0 +1,2 @@
+# A key read by its name in main.gd.
+input-raw-main.gd

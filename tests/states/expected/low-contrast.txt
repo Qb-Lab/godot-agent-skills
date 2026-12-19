@@ -1,0 +1,3 @@
+# The pause hint #546273 on the panel #283340.
+pause-1080-Hint-contrast
+pause-720-Hint-contrast

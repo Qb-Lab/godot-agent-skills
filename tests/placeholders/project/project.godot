@@ -1,0 +1,17 @@
+; The placeholder fixture of godot-agent-skills (tests/placeholders/run.sh): a level with the
+; stand-ins a core loop leaves, of every sort the audit knows, beside finished art and interface.
+; Polished MVP phase 14b.
+
+config_version=5
+
+[application]
+
+config/name="PhFixture"
+run/main_scene="res://level.tscn"
+
+[input]
+
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventJoypadButton,"button_index":14)]
+}

@@ -1,0 +1,7 @@
+# No Theme anywhere: Godot's default styles every screen and the HUD.
+fail-theme
+pause-theme
+play-theme
+settings-theme
+title-theme
+win-theme

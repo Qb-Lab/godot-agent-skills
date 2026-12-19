@@ -1,0 +1,2 @@
+# No pause screen: the settings are opened from the title.
+state-pause

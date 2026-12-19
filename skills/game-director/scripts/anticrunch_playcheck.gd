@@ -16,6 +16,10 @@ const PLAY_SECONDS := 20.0
 ## Real seconds after which a game that makes no progress in game time is given up on.
 const REAL_LIMIT_SECONDS := 120.0
 const STEP_SECONDS := 0.4
+## Frames a scene change may leave the tree with no current scene before it counts as gone.
+## Godot 4.7 takes the old scene out at once when the change comes from input, and puts the new
+## one in on a later frame.
+const CHANGE_FRAMES := 10
 
 
 ## Counts what Godot reports while the game runs. A warning is not an error.
@@ -33,7 +37,8 @@ class Errors extends Logger:
 
 
 var _errors := Errors.new()
-var _scene: Node = null
+var _started_ok := false
+var _gone := 0
 var _played := 0.0
 var _started := 0
 var _step := -1
@@ -51,11 +56,12 @@ func _initialize() -> void:
 	var packed := load(path) as PackedScene if ResourceLoader.exists(path) else null
 	if packed == null:
 		return _fail("%s does not load" % path)
-	_scene = packed.instantiate()
-	if _scene == null:
+	var scene := packed.instantiate()
+	if scene == null:
 		return _fail("%s could not be instantiated" % path)
-	root.add_child(_scene)
-	current_scene = _scene
+	root.add_child(scene)
+	current_scene = scene
+	_started_ok = true
 	# The game's own actions, in a fixed order, so that two runs press the same things.
 	for action in InputMap.get_actions():
 		if not str(action).begins_with("ui_"):
@@ -68,12 +74,18 @@ func _initialize() -> void:
 func _process(delta: float) -> bool:
 	if _done:
 		return true
-	if _scene == null:
+	# Whether it started is kept apart from the first scene: a menu that changes the scene frees
+	# that one, and a check that waited for it would wait for ever (polished-mvp phase 14b).
+	if not _started_ok:
 		return false
 	_played += delta
 	_press(int(_played / STEP_SECONDS))
 	if current_scene == null or not is_instance_valid(current_scene):
-		return _fail("the scene was gone after %.1f s and nothing took its place" % _played)
+		_gone += 1
+		if _gone > CHANGE_FRAMES:
+			return _fail("the scene was gone after %.1f s and nothing took its place" % _played)
+	else:
+		_gone = 0
 	if _errors.found.size() > 0:
 		return _fail("%d error(s) while it ran" % _errors.found.size())
 	if _played >= PLAY_SECONDS:

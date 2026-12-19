@@ -1,0 +1,2 @@
+# The newest kept revision (rev-2) asks for the pause screen, which the game lacks.
+state-pause

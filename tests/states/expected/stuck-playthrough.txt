@@ -1,0 +1,3 @@
+# The play-through waits for a screen that never comes, in both runs; everything was seen.
+playthrough-1080
+playthrough-720

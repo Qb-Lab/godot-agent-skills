@@ -27,6 +27,31 @@ extends SceneTree
 ## nothing, and this script says so and exits with 1. A picture of one flat
 ## colour is a scene that did not draw: it is not saved, and a run that saves
 ## no picture exits with 1.
+##
+## With `beauty` it takes the pictures of a final look check (polished-mvp phase 14b): the game
+## is played from its main scene by its play-through (res://playthrough.gd, see
+## tools/anticrunch_states.gd), and in each level it reaches, as soon as play is up there, the game
+## is held still and photographed without its HUD from three to five views, into
+## .anticrunch/work/<id>/beauty/<level>-<n>.png, then once with it, hud/<level>.png. The views:
+## nodes the level puts in the group "anticrunch_beauty" (a Camera2D with its zoom, or any Node2D),
+## the player's own view, then views around the player, far ones first. A view of one colour, or
+## one almost the same as a view kept, is left out (beauty/refused/), unless it is needed to make
+## up three; beauty/views.txt says which camera made each picture. At most twelve views: a level
+## with no room left for three is not photographed at all, and the output says so. Every screen
+## the play-through shows is photographed too, into screens/<state>.png, as the states check does.
+## A level is the file of the scene that is current.
+##
+##   "$GODOT_BIN" --path . --resolution 1920x1080 --fixed-fps 60 --script res://tools/anticrunch_capture.gd -- final-build-1-look beauty
+##
+## With `ui` it photographs the screens for a ui item's reviewer: the game played twice by its
+## play-through, at 1920 x 1080 and at 1280 x 720, each in a Godot of its own, into
+## .anticrunch/work/<id>/ui-1080/ and ui-720/ (flow.json, screens/<state>.png), each measured
+## (measure.json: every text's contrast, size and place). The game's saved files are put aside for
+## the two runs and put back after. It exits with 1 when a run showed no screen.
+##
+##   "$GODOT_BIN" --path . --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- <item id> ui
+
+const States = preload("res://tools/anticrunch_states.gd")
 
 const SHOTS := 3
 const FRAMES := 12
@@ -37,7 +62,8 @@ var _dir := ""
 var _frames := false
 var _shots := SHOTS
 var _log: PackedStringArray = []
-var _scene: Node = null
+var _started_ok := false
+var _beauty: Beauty = null
 var _seconds := 6.0
 var _played := 0.0
 var _press: Array[StringName] = []
@@ -56,7 +82,17 @@ func _initialize() -> void:
 	if item == "" or not item.is_valid_filename() or item.begins_with("."):
 		return _fail("name the item: ... --script res://tools/anticrunch_capture.gd -- <item id>")
 	var work := "res://.anticrunch/work/%s" % item
-	_frames = args.size() > 1 and args[1] == "frames"
+	var mode: String = args[1] if args.size() > 1 else ""
+	if mode == "ui":
+		return _ui(ProjectSettings.globalize_path(work))
+	if mode == "beauty":
+		_beauty = Beauty.new(self, ProjectSettings.globalize_path(work))
+		var why := _beauty.start()
+		if why != "":
+			return _fail(why)
+		print("CAPTURE %s: beauty pictures, %s" % [item, "blind: no play-through" if _beauty.playing.blind else "by res://playthrough.gd"])
+		return
+	_frames = mode == "frames"
 	_shots = FRAMES if _frames else SHOTS
 	_dir = ProjectSettings.globalize_path(work + ("/frames" if _frames else "/shots"))
 	var wanted := _wanted(ProjectSettings.globalize_path(work + "/capture.json"))
@@ -80,9 +116,10 @@ func _initialize() -> void:
 	for file in DirAccess.get_files_at(_dir):
 		if file.ends_with(".png") or file == "frames.txt":
 			DirAccess.remove_absolute(_dir.path_join(file))
-	_scene = packed.instantiate()
-	root.add_child(_scene)
-	current_scene = _scene
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	_started_ok = true
 	print("CAPTURE %s: %s for %.0f s" % [item, path, _seconds])
 
 
@@ -109,7 +146,18 @@ func _wanted(file: String) -> Dictionary:
 func _process(delta: float) -> bool:
 	if _done:
 		return true
-	if _scene == null:
+	if _beauty != null:
+		var ended := _beauty.frame(delta)
+		if ended == "":
+			return false
+		if ended == "ok":
+			_done = true
+			quit(0)
+			return true
+		return _fail(ended)
+	# Not the first scene, which a menu that changes the scene frees: a capture that waited for
+	# it would wait for ever (polished-mvp phase 14b).
+	if not _started_ok:
 		return false
 	_played += delta
 	_hold(int(_played / STEP_SECONDS))
@@ -189,3 +237,259 @@ func _fail(why: String) -> bool:
 	printerr("CAPTURE FAILED: %s" % why)
 	quit(1)
 	return true
+
+
+# ---- ui: the screens at two sizes, measured -----------------------------------------------------
+
+
+func _ui(work: String) -> void:
+	var aside: Variant = States.put_aside()
+	if aside != null:
+		_fail(aside.why)
+		return
+	var problem := ""
+	for one in States.RUNS:
+		var folder := work.path_join("ui-%s" % one[0])
+		States._remove_tree(folder)
+		var ran := States.spawn_run(folder, one[1], one[2])
+		if ran == "":
+			ran = States.write_measure(folder)
+		if ran == "" and (not DirAccess.dir_exists_absolute(folder.path_join("screens")) or DirAccess.get_files_at(folder.path_join("screens")).is_empty()):
+			ran = "the game showed no screen at %d x %d" % [one[1], one[2]]
+		if ran != "" and problem == "":
+			problem = ran
+	States.put_back()
+	if problem != "":
+		_fail(problem)
+		return
+	print("CAPTURE: the screens at both sizes, measured, in %s" % work)
+	_done = true
+	quit(0)
+
+
+# ---- beauty: the game held still and photographed, level by level -------------------------------
+
+
+## The beauty pictures of a final look check. frame() returns "" while it goes on, "ok" at its
+## end, or why it failed.
+class Beauty extends RefCounted:
+	const MOST := 12
+	const PER_LEVEL := 5
+	const LEAST := 3
+	## Views around the player, as parts of the screen, far ones first.
+	const AROUND := [Vector2(-0.6, 0), Vector2(0.6, 0), Vector2(0, -0.45), Vector2(0, 0.45),
+			Vector2(-0.45, -0.35), Vector2(0.45, -0.35), Vector2(-0.45, 0.35), Vector2(0.45, 0.35)]
+	## Frames a moved view is given to be drawn before its picture.
+	const SETTLE := 3
+
+	var tree: SceneTree
+	var work := ""
+	var playing: States.Playing
+	var taken := 0
+	var levels: Array[String] = []
+	var _seen: Array[String] = []
+	var log: PackedStringArray = []
+	## The level being photographed: its views to try, what was kept, and where it is at.
+	var _level := ""
+	var _views: Array = []
+	var _kept: Array = []
+	var _refused: Array = []
+	var _wait := 0
+	var _camera: Camera2D = null
+	var _before: Camera2D = null
+	var _hidden: Array[CanvasLayer] = []
+	var _was_paused := false
+	var _room := 0
+
+	func _init(on: SceneTree, folder: String) -> void:
+		tree = on
+		work = folder
+
+	func start() -> String:
+		for sub in ["beauty", "beauty/refused", "hud", "screens"]:
+			var dir := work.path_join(sub)
+			DirAccess.make_dir_recursive_absolute(dir)
+			for file in DirAccess.get_files_at(dir):
+				if file.ends_with(".png") or file == "views.txt":
+					DirAccess.remove_absolute(dir.path_join(file))
+		playing = States.Playing.new(tree, work)
+		return playing.start()
+
+	func frame(delta: float) -> String:
+		if _level != "":
+			_shoot_step()
+			return ""
+		if playing.frame(delta):
+			return _end()
+		if playing.watch.shown == "play" and tree.current_scene != null:
+			var level := tree.current_scene.scene_file_path.get_file().get_basename()
+			if level == "":
+				level = str(tree.current_scene.name)
+			if not level in _seen:
+				_seen.append(level)
+				_begin(level)
+		return ""
+
+	func _end() -> String:
+		var out := FileAccess.open(work.path_join("beauty/views.txt"), FileAccess.WRITE)
+		if out:
+			out.store_string("\n".join(log) + "\n")
+		if not playing.run.verdict.begins_with("ok"):
+			print("CAPTURE: the play-through did not pass (%s); the pictures are of what it reached" % playing.run.verdict)
+		if levels.is_empty():
+			return "no level was photographed: the play-through never reached play (a node in the group \"player\" with no screen up)"
+		print("CAPTURE: %d views of %d levels" % [taken, levels.size()])
+		return "ok"
+
+	## A level reached: its views are listed, the game held still and the HUD put away.
+	func _begin(level: String) -> void:
+		_room = mini(PER_LEVEL, MOST - taken)
+		if _room < LEAST:
+			print("CAPTURE: %s is not photographed, neither its views nor its HUD: there is no room left for three views" % level)
+			return
+		levels.append(level)
+		_level = level
+		_was_paused = tree.paused
+		tree.paused = true
+		_before = tree.root.get_viewport().get_camera_2d()
+		var centre := _view_centre()
+		var zoom := _before.zoom if _before != null else Vector2.ONE
+		var screen := tree.root.get_visible_rect().size / zoom
+		_views = [["the player's view", centre, zoom]]
+		for node in tree.get_nodes_in_group("anticrunch_beauty"):
+			if node is Node2D:
+				var at_zoom: Vector2 = (node as Camera2D).zoom if node is Camera2D else zoom
+				_views.append(["%s, placed" % node.name, (node as Node2D).global_position, at_zoom])
+		var player := tree.get_first_node_in_group("player") as Node2D
+		var around := player.global_position if player != null else centre
+		for part in AROUND:
+			_views.append(["around the player, %+.2f %+.2f of the screen" % [part.x, part.y], around + part * screen, zoom])
+		_kept = []
+		_refused = []
+		_camera = Camera2D.new()
+		_camera.process_mode = Node.PROCESS_MODE_ALWAYS
+		_camera.position_smoothing_enabled = false
+		# The level's own limits hold the views too: none is of what lies past its edge.
+		if _before != null:
+			_camera.limit_left = _before.limit_left
+			_camera.limit_top = _before.limit_top
+			_camera.limit_right = _before.limit_right
+			_camera.limit_bottom = _before.limit_bottom
+		tree.current_scene.add_child(_camera)
+		_hidden = []
+		for node in tree.root.find_children("*", "CanvasLayer", true, false):
+			var layer := node as CanvasLayer
+			if layer.visible and layer.layer >= 1 and not layer is ParallaxBackground:
+				layer.visible = false
+				_hidden.append(layer)
+		_wait = SETTLE
+		_place(0)
+
+	## Where the view is now: the camera's centre, or the middle of the screen without one.
+	func _view_centre() -> Vector2:
+		if _before != null:
+			return _before.get_screen_center_position()
+		return tree.root.get_canvas_transform().affine_inverse() * (tree.root.get_visible_rect().size / 2.0)
+
+	func _place(index: int) -> void:
+		var view: Array = _views[index]
+		_camera.global_position = view[1]
+		_camera.zoom = view[2]
+		_camera.make_current()
+
+	func _shoot_step() -> void:
+		_wait -= 1
+		if _wait > 0:
+			return
+		var index := _kept.size() + _refused.size()
+		if index < _views.size() and _kept.size() < _room:
+			var view: Array = _views[index]
+			var image := tree.root.get_texture().get_image()
+			var why := _refuse(image)
+			(_refused if why != "" else _kept).append([view[0], image, why])
+			index += 1
+			if index < _views.size() and _kept.size() < _room:
+				_place(index)
+				_wait = SETTLE
+				return
+		# Made up to three with the refused that have most in them; then the HUD picture.
+		if _kept.size() < LEAST:
+			_refused.sort_custom(func(a, b): return _busy(a[1]) > _busy(b[1]))
+			while _kept.size() < LEAST and not _refused.is_empty():
+				var one: Array = _refused.pop_front()
+				log.append("%s: kept for want of better (%s)" % [one[0], one[2]])
+				_kept.append(one)
+		if _hidden.size() > 0:
+			for layer in _hidden:
+				layer.visible = true
+			_hidden = []
+			_place(0)
+			_wait = SETTLE
+			return
+		_save_level(tree.root.get_texture().get_image())
+
+	func _save_level(hud: Image) -> void:
+		for index in _kept.size():
+			var file := "%s-%d.png" % [_level, index + 1]
+			_kept[index][1].save_png(work.path_join("beauty").path_join(file))
+			log.append("%s: %s" % [file, _kept[index][0]])
+			taken += 1
+		for index in _refused.size():
+			var file := "%s-%d.png" % [_level, index + 1]
+			_refused[index][1].save_png(work.path_join("beauty/refused").path_join(file))
+			log.append("refused/%s: %s, %s" % [file, _refused[index][0], _refused[index][2]])
+		hud.save_png(work.path_join("hud").path_join(_level + ".png"))
+		print("CAPTURE: %s: %d views and the HUD" % [_level, _kept.size()])
+		_camera.queue_free()
+		if _before != null and is_instance_valid(_before):
+			_before.make_current()
+		tree.paused = _was_paused
+		_level = ""
+
+	## Why a picture is left out: all one colour, or almost the same as one kept. "" to keep it.
+	func _refuse(image: Image) -> String:
+		if image == null or image.is_empty():
+			return "the window gave no picture"
+		if _busy(image) < 2:
+			return "all one colour"
+		var small := _thumb(image)
+		for one in _kept:
+			if _apart(small, _thumb(one[1])) < 3.0:
+				return "almost the same as %s" % one[0]
+		return ""
+
+	## Of a hundred points spread over the picture, how many differ from the commonest colour by
+	## more than 16 in a channel.
+	static func _busy(image: Image) -> int:
+		var points: Array = []
+		var counts := {}
+		for y in 10:
+			for x in 10:
+				var c := image.get_pixel(int((x + 0.5) * image.get_width() / 10.0), int((y + 0.5) * image.get_height() / 10.0))
+				var point := [roundi(c.r * 255), roundi(c.g * 255), roundi(c.b * 255)]
+				points.append(point)
+				counts[point] = counts.get(point, 0) + 1
+		var common: Array = points[0]
+		for point in counts:
+			if counts[point] > counts[common]:
+				common = point
+		var apart := 0
+		for point in points:
+			if absi(point[0] - common[0]) > 16 or absi(point[1] - common[1]) > 16 or absi(point[2] - common[2]) > 16:
+				apart += 1
+		return apart
+
+	static func _thumb(image: Image) -> Image:
+		var small := image.duplicate() as Image
+		small.resize(64, 36, Image.INTERPOLATE_BILINEAR)
+		return small
+
+	## The mean difference of two thumbnails, 0 to 255.
+	static func _apart(one: Image, other: Image) -> float:
+		var total := 0.0
+		for y in 36:
+			for x in 64:
+				var a := one.get_pixel(x, y)
+				var b := other.get_pixel(x, y)
+				total += (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) / 3.0
+		return total * 255.0 / (64 * 36)
