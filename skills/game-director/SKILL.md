@@ -1,6 +1,6 @@
 ---
 name: game-director
-description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .anticrunch/work/items.json for Anticrunch to build one item at a time. Use when an Anticrunch pipeline's plan step starts; when GAME.md has an agreed MVP scope and the build is next; when the user asked for a change to the built game, at the build gate or in the composer, and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
+description: Plan the whole first version of a 2D Godot game as a list of work items, each small enough for one session to build and one reviewer to judge, in build order, with the core loop first on placeholder shapes, and write it to .anticrunch/work/items.json for Anticrunch to build one item at a time. Use when an Anticrunch pipeline's plan step starts, or its samples-plan step (a few items that show the approved look in the running game first); when GAME.md has an agreed MVP scope and the build is next; when the user asked for a change to the built game, at the build gate or in the composer, and the plan step runs again to add items for it; or when the user asks to break the game down into buildable tasks, plan the build, or says what should be built first.
 category: production
 ---
 
@@ -33,8 +33,15 @@ Read, in this order:
 4. **The kinds.** Your brief names the kinds of item this pipeline builds (`kinds:` under
    "Inputs"). An item of any other kind fails the whole file. Plan only work those kinds can
    do: when there is no `art` or `audio` kind, plan no art and no sound, and say so in your
-   reply.
-5. **`.anticrunch/work/items.json`**, if it is there. Then this is not the first plan: go to
+   reply. This pack's `game-mvp` has `code`, `level`, `ui`, `art` and `audio`: every screen and
+   the HUD is a `ui` item (Control nodes styled by the project's Theme, the skill `godot-ui`),
+   never a `code` item.
+5. **Your brief's `mode`.** When it says to plan the samples, go to
+   [Planning the samples](#planning-the-samples) once you have read this far.
+6. **The samples.** When `.anticrunch/work/samples/items.json` is there and your brief says they
+   are built, they are part of the game already: plan the rest of it and count what they made
+   (their `look` and `reqs`), never plan them again, and use none of their ids.
+7. **`.anticrunch/work/items.json`**, if it is there. Then this is not the first plan: go to
    [Planning a change](#planning-a-change).
 
 If `GAME.md` has no agreed scope, stop and say so. Do not invent one.
@@ -78,7 +85,8 @@ checks the exported game. One command copies them into the project's `tools/` fo
 "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/scripts/install.gd"
 ```
 
-It prints `INSTALL anticrunch tools: 5 scripts -> tools`. If the folder has no `project.godot` yet,
+It prints `INSTALL anticrunch tools: 7 scripts -> tools`. In a pipeline with samples, the samples'
+plan installs them and the build's plan does not need to. If the folder has no `project.godot` yet,
 write a minimal one with your file tools first (`config_version=5`, an `[application]`
 section with `config/name`); the first item gives the project its main scene.
 
@@ -99,6 +107,15 @@ section with `config/name`); the first item gives the project its main scene.
 - `tools/anticrunch_export.gd` is for the export step, after the build: it packs the exported
   Windows program into a zip and starts it once by itself. You do not run it, and you plan
   no item for the export: it is a step of its own (`game-export`).
+- `tools/anticrunch_states.gd` is the build's final states check: it plays the game twice through
+  its screens by the game's play-through (`res://playthrough.gd`), at 1920 x 1080 and 1280 x 720,
+  and holds it to the screens the contract lists, their order, their text, the keys and the
+  settings (`godot-ui`). The capture uses it too for the screens and the beauty pictures.
+- `tools/anticrunch_placeholders.gd` is the build's audit: it lists every stand-in still in the
+  game (see [Placeholders](#placeholders-replaced-or-allowed-by-you)).
+
+These are Anticrunch's, not the game's: no item may change them, and Anticrunch sends back one
+that does.
 
 ## Step 2: cut the game into items
 
@@ -120,10 +137,15 @@ single one, and so that the expensive mistakes are found first.
 **Milestone 1, `core-loop`: the game is playable on coloured shapes.** Nothing else is
 planned before this, and nothing in it waits for art.
 
-1. **The first item sets the project up**: the main scene, the window size, and every input
-   action the game will ever use, by name (`move_left`, `move_right`, `jump`, `shoot`,
-   `pause`). Name the actions in its spec and reuse those exact names in every later item:
-   builders, the play-check and the capture all press actions by name.
+1. **The first item sets the project up**: the main scene, the window size and its stretch
+   (`canvas_items`, `expand`), the Theme `res://ui/theme.tres` set for the project
+   (`gui/theme/custom`, from the style sheet `LOOK-UI-style` when the Look Spec has one), and every
+   input action the game will ever use, by name, **each with a keyboard key and a gamepad button**
+   (`move_left`, `move_right`, `jump`, `shoot`, `pause`; no key on two actions). Name the actions in
+   its spec and reuse those exact names in every later item: builders, the play-check, the capture
+   and the play-through all press actions by name. It also writes the play-through,
+   `res://playthrough.gd` (`godot-ui`, "The play-through walks the states"), which every later item
+   that changes what a player does extends.
 2. The player and how it moves.
 3. The main verb beyond movement, if there is one.
 4. One of what opposes the player: one enemy, one hazard.
@@ -131,14 +153,28 @@ planned before this, and nothing in it waits for art.
 6. **An integration item** that plays the loop from start to win and from start to lose, and
    fixes what does not join up.
 
+Every stand-in of the core loop (a flat shape, a `ColorRect` or `Polygon2D` in the world) goes
+into the group `placeholder`, so that the audit finds it by name; say so in each such spec.
+
 **Milestone 2, `levels`: all of the game.** Each level is an item of its own. So is each
-further enemy or hazard, the progression between levels, and each screen: title, pause, game
-over, win. The HUD is an item. Putting a thing into the levels it appears in is its own item
+further enemy or hazard, and the progression between levels. **Each screen is a `ui` item**
+(`godot-ui`): the title, the pause screen (the game stops behind it), the settings (the volume at
+least, on an audio bus, saved when it changes and loaded when the game starts), the lose screen
+with its retry, the win screen, and the HUD; each named as the check knows them (`TitleScreen`,
+`PauseScreen`, `SettingsScreen`, `FailScreen`, `WinScreen`, `Hud`), each held to the Look Spec's
+`ui` entries and its style sheet (`LOOK-UI-style`), each naming its screen in `reqs`
+(`STATE-pause`), and each extending the play-through through it. Plan the screens the contract
+lists in `states`, and no other. Putting a thing into the levels it appears in is its own item
 when the thing and the levels are built apart.
 
 **Milestone 3, `finish`:** what makes it a whole: the full run from the title screen through
 every level to the end screen as one integration item, then the game's own rough edges
-(a restart that keeps state, a pause that leaks input).
+(a restart that keeps state, a pause that leaks input). The play-through then walks **the states
+flow** in the order of a game: title, play, pause, settings and back, a round lost, tried again,
+a round won. The build's final check (`tools/anticrunch_states.gd`) holds the game to it, to the
+style's contrast and sizes at 1280 x 720 and 1920 x 1080, to the keys, and to the settings being
+kept; then the game is photographed level by level and judged against the whole Look Spec and
+every must-have.
 
 Art and sound come after milestone 1, when the pipeline has kinds for them: each such item
 names the placeholder it replaces. Never plan them into the core loop. See
@@ -301,12 +337,94 @@ Then read the list once more as its reviewer would:
 - Is there an integration item at the end of each milestone?
 - Would a builder who reads only one item know which files to touch?
 
+## Placeholders: replaced, or allowed by you
+
+Once every item has ended, Anticrunch runs `tools/anticrunch_placeholders.gd`, which lists every
+stand-in still in the game: in every saved scene, a node in the group `placeholder`, a flat
+`ColorRect`, `Polygon2D` or `MeshInstance2D` in the world, a sprite of Godot's own icon or of a
+`PlaceholderTexture2D`, a CSG shape; every script of the game that draws flat shapes on a `Node2D`;
+and what the game makes in code while its play-through plays. Interface (inside a Control or a
+CanvasLayer) is not a stand-in. What it finds is built as new art items, and the build does not
+reach its gate while any is left. So **plan an art item for every stand-in a player sees**, by its
+node and scene: the audit is a check that you did, not a plan.
+
+A stand-in that is meant to stay (a plain shape that is the look the bible asks for) is allowed by
+you, and only by you, in `art/allowed-placeholders.txt`. One line each: the id the audit gives,
+` — ` and why it stays. `#` starts a comment.
+
+```
+# The level's edge: a plain wall is the look the bible asks for.
+levels/level_1:Level/Wall3 — the bible's "bare concrete" walls are flat grey on purpose
+```
+
+The id is the scene's path without `res://` and `.tscn` and the node's path in it
+(`levels/level_1:Level/Wall3`), a script's `script:<path>`, and what the game makes in code
+`made:<level>:<name>`, as the audit's report (`.anticrunch/work/audit/placeholders.json`) lists it.
+The user sees what was let stand above the build's gate, with your reason. Allow nothing to save
+work: a line here is a placeholder the user ships. Only you may write this file: Anticrunch sends
+back an item that changes it.
+
+When the user asks at the gate to let something stand, that is your change to make: write the
+line, with their reason, and plan no item for it. A request of nothing else still needs one item
+(check that the game plays), since Anticrunch audits the game after a request's items.
+
 ## Step 4: hand over
 
 Update the entry file as the brief says. In `HANDOFF.md`, under "State", give the number of
 items per milestone and where the plan is; under "Next", that the build step builds them in
 order. End your reply with the milestones and their item titles, so the user can read the plan
 in the chat.
+
+## Planning the samples
+
+Before the whole game is made, the user sees the approved look in the running game: the
+**samples**. Your brief says so (`mode`). They are a few items, built, reviewed and photographed
+as the game's will be, and shown beside the concepts at "Does this look right in the game?".
+What the user says there decides the look of everything after them, so they are planned as the
+real thing, never as a mock-up:
+
+- **One approved character**: the player's character, or the main one, as generated art in the
+  game. If the game has no character, its main creature or prop.
+- **One representative place**: the level the player spends most time in, or a part of it, as a
+  `level` item dressed with generated pictures as the art bible asks: its ground, its edges, its
+  main props and its background.
+- **The HUD and menu style**: a `ui` item (`godot-ui`): the Theme from the style sheet
+  `LOOK-UI-style`, the HUD as it will look over that place, and one screen of the game's menus
+  (the title). The samples' final check photographs both.
+
+To make those visible they need what they stand on: the project set up (the first item of
+[The order](#the-order): the main scene, the Theme, the input actions, the play-through) and the
+player able to move in the place, so that the play-through reaches play there. Plan that much of
+the core loop as the first items, and nothing more of it: enemies, scoring, winning and losing
+are the build's.
+
+So a sample plan is **three to eight items**, of the kinds `code`, `level`, `art` and `ui`: no
+sound (nobody hears the samples). Write them to `.anticrunch/work/samples/items.json`, in the form
+of [What an item says](#what-an-item-says), and check them with `check_items.gd` and the kinds
+`code,level,art,ui`.
+
+- **Record the scope answer and the look first**, put Anticrunch's scripts in
+  ([Step 1](#step-1-put-anticrunchs-scripts-into-the-project)), and write the Look Spec,
+  `docs/design/LOOK.json`, all of it: every entry of the approved look, not only the samples'. The
+  build is held to the same file.
+- **`look`**: every sample item names the entries it puts on the screen. At least one must:
+  Anticrunch refuses a sample plan that names none, and judges the samples by exactly the
+  entries their items name. The rest of the look and the contract are the build's: name no
+  must-have you do not make here.
+- **The acceptance lines** of a sample are about the look, checkable from its pictures: "The fox
+  wears the teal hood with the brass clasp of the concept", "The yard's fence is weathered planks,
+  not a flat brown box".
+- **The ids** stay with the game: the build may not use them again. Use names that say they are
+  the samples (`hero-sample`, `yard-sample`).
+- The place's `level` item puts two or three `Marker2D` nodes in the group `anticrunch_beauty` on
+  what its entry names: the beauty pictures are taken from them first.
+- Once they are built, Anticrunch plays the game by its play-through and, in each level it reaches,
+  holds it still and photographs it (`tools/anticrunch_capture.gd -- <item> beauty`), and has the
+  pictures judged against the entries the samples name. A level the play-through does not reach is
+  not photographed: make the place the one it plays in.
+
+When the user answers "Change something" at the samples' gate, you run again with their words, in
+change mode below, adding items to `.anticrunch/work/samples/items.json`.
 
 ## Planning a change
 

@@ -3,8 +3,8 @@ Copyright (c) 2026 Qblab
 
 This repository is under the MIT License (see LICENSE), except for what is named here.
 
-The following file is adapted from awesome-gamedev-agent-skills and stays under the
-Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt):
+The following files and parts are adapted from awesome-gamedev-agent-skills and stay under
+the Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt). Each is marked in its file.
 
   skills/game-director/scripts/anticrunch_scenecheck.gd
     Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
@@ -14,6 +14,77 @@ Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt):
              is held to; a wrong uid is an error; a headless import, loading every scene,
              resource and script in Godot, and holding what Godot read of them to its
              own types, were added.
+
+  skills/godot-ui/SKILL.md
+  skills/engine-notes/game-ui-design.md, the Theme
+  skills/game-director/scripts/anticrunch_states.gd, judge_theme and judge_canvas
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/godot/godot-ui-control/SKILL.md (and references/layout-and-theming.md)
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Anchors and containers, one Theme with type variations instead of
+             overrides, the HUD under a CanvasLayer, focus for the gamepad, written for the
+             screens of this pack's game-mvp and made checks: the states check reads the Theme
+             and the overrides of every shown text and the game's scripts for drawn text. The
+             headless layout test, offset transforms and the touch joystick were left out.
+
+  skills/engine-notes/sound-design.md
+  skills/godot-ui/SKILL.md, the section "Settings that are kept, and heard"
+  skills/game-director/scripts/anticrunch_states.gd, the audio buses of judge_settings
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/godot/godot-audio/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Players, buses, the linear volume helpers and muting at zero,
+             polyphony and loops on import, cut to what a sound item and the settings screen
+             need; the volume slider made a check: the bus must move with it. Crossfades, beat
+             sync, positional 3D sound and the web build were left out.
+
+  skills/engine-notes/scripts/check_audio_buses.gd
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/godot/godot-audio/assets/check_audio_buses.gd
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. The same search for bus names, with get_bus_index(&"Name") too,
+             res://tools and res://addons left out, and this pack's words.
+
+  skills/godot-verify/SKILL.md, the section "A headless check that means something"
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/godot/godot-gdscript-headless-testing/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. The exit code only from quit(), failures counted by the runner, a test
+             that died counted, the import first, and breaking a check once, written for the
+             checks a session of this pack writes; never waiting for a node that can be freed
+             was added. The CI workflow and GUT and GdUnit were left out.
+
+  skills/godot-ui/SKILL.md, the section "The input-binding audit"
+  skills/game-director/scripts/anticrunch_states.gd, judge_keys
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/input-systems/SKILL.md (the binding audit, "Check it")
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. A keyboard or mouse key and a gamepad button for every action, no key
+             on two actions, no key read by its name, and the pause key, written anew for
+             Godot's InputMap as unreal-agent-skills' states.py holds them; rebinding,
+             deadzones and buffering were left out.
+
+  skills/godot-ui/SKILL.md, the section "Settings that are kept, and heard"
+  skills/game-director/scripts/anticrunch_states.gd, judge_settings
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/save-systems/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. A file that cannot be read falling back to the defaults, a later
+             version filling in what an older file lacks, and the quit-and-relaunch test,
+             mapped onto a ConfigFile in user:// and made a check: the game is played twice
+             and the settings screen must show what the first run left. Slots, autosave and
+             migration code were left out.
+
+  skills/game-director/scripts/anticrunch_states.gd, text_findings (the least height and
+    contrast of a text)
+  skills/engine-notes/game-ui-design.md
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/game-ui-ux/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Text 18 pixels high at 1080 and 4.5 to 1, a margin from the edges and
+             colour never the only sign, measured from the game's own pictures by the same
+             rules as unreal-agent-skills' states.py; safe areas of phones and the Unity code
+             were left out.
 
 The notice of that project, as it was at that commit:
 
