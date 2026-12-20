@@ -183,6 +183,22 @@ read as one character in phase 1; a character with other proportions needs its j
 which is what the numbers at the top of `_ready` are. The motion is code on purpose: it is a
 few lines a reviewer can read, and no scene file has to be written for it.
 
+### A character's walk in eight frames
+
+The walk that was proven on a real call (full-game phase 10): eight frames in a grid of four
+by two, made from the concept with `subject`, `wide`, `high`, `transparent`. The prompt is in
+the shared `character-motion` skill. Cut it with:
+
+```bash
+... kiln_art.gd -- sheet art/source/player/walk.png assets/player/walk.png cols=4 rows=2 air=0 height=140
+```
+
+and play the eight regions as a `SpriteFrames` animation at 10 to 12 frames a second
+(`walk.json`'s `cell` and `baseline`, as below; the regions run left to right, top row first).
+The proven sheet measured heights within 16.8 px and baselines within 13.1 px as drawn: more
+than an idle sheet, because the down and up poses differ. It held the character; whether it
+reads as smooth is judged playing, not in the strip.
+
 ### A character as a sprite sheet: only for idle, run and jump
 
 Allowed where a character needs those three actions and nothing more, because every further

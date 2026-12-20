@@ -93,6 +93,7 @@ table; the calls that come up most:
 | a hero face, a signature creature's final look | a **spec for a human artist**, if the plan budgets one |
 | a 2D game's sprites, tiles, characters, backgrounds | **generated pictures**, cut to the game by `tools/kiln_art.gd` — `references/generated-2d.md` |
 | a 3D game's character, creature or prop with an approved concept | a **generated 3D model** (`generate_model`), as a starting point — *Generated 3D models* below |
+| a character that walks, runs, is hit | `character-motion` (the shared repo) chooses: a sprite sheet, a rigged model, or a CC0 pack (`get_asset_pack`); Godot's side is `engine-notes/character-motion.md` |
 
 When the better method differs from what the user asked for, say so once with the cost
 difference, then build what they choose.
@@ -114,7 +115,11 @@ pictures, which cost far less).
   where the project keeps them). The record beside it (`.gen.json`) names the views it was
   made from and how Godot's import of it went: an import that printed errors means the file
   is not used in a scene as it is.
-- **It is a starting point**: no rig, no animation, a guessed back, often too many
+- **A humanoid character that moves gets `rig: true`** (and `height`, in metres): the model
+  comes rigged, with `<name>.walk.glb` and `<name>.run.glb` beside it.
+  `scripts/rigged_character.gd` puts the two clips on the model's AnimationPlayer
+  (`engine-notes/character-motion.md` says how).
+- **It is a starting point**: without `rig`, no skeleton and no animation; a guessed back, often too many
   triangles and a scale of its own. Before it is game-ready: scale it to the game's units,
   check its size against the camera, give it collision (a generated shape, or a simple
   `-col` mesh), map or replace its materials by the bible, and walk the checklist of

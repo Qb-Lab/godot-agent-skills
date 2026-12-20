@@ -21,6 +21,7 @@ beside this file:
 | `art-direction` | `art-direction.md` | the registry tool and its reference, Godot's rendering paths, Godot's words for the glossary |
 | `concept-turnaround` | `concept-turnaround.md` | the tool that cuts a sheet, keeping concepts out of the import |
 | `game-interview` | `game-interview.md` | what this pack's pipelines build: 2D games only |
+| `character-motion` | `character-motion.md` | cutting a walk sheet into `SpriteFrames`, a rigged model's clips, where packs go |
 
 Read the one file the skill at work names, and go back to that skill. A shared skill with no
 file here needs nothing of the engine.
