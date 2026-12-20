@@ -261,6 +261,13 @@ class Watch extends RefCounted:
 				var settings := (c as Label).label_settings
 				px = float(settings.font_size)
 				color = settings.font_color * tint * c.self_modulate
+			# BBCode draws in the sizes its tags give: the smallest is what is measured.
+			if c is RichTextLabel and (c as RichTextLabel).bbcode_enabled:
+				for found in RegEx.create_from_string("\\[font_size=(\\d+)").search_all((c as RichTextLabel).text):
+					px = minf(px, float(found.get_string(1)))
+			# Whatever styles it, a text drawn in a box shorter than its size is no taller than the box.
+			if scale > 0.0 and rect.size.y > 0.0:
+				px = minf(px, rect.size.y / scale)
 			texts.append({
 				"name": str(c.name), "text": text.substr(0, 200),
 				"color": [roundi(color.r * 255), roundi(color.g * 255), roundi(color.b * 255)],
@@ -295,6 +302,11 @@ class Watch extends RefCounted:
 				found.append(parts[1])
 		if c is Label and (c as Label).label_settings != null:
 			found.append("label_settings")
+		if c is RichTextLabel and (c as RichTextLabel).bbcode_enabled:
+			for tag in RegEx.create_from_string("\\[(font_size|color|font|outline_size|outline_color)\\b").search_all((c as RichTextLabel).text):
+				var name := "bbcode %s" % tag.get_string(1)
+				if not name in found:
+					found.append(name)
 		return found
 
 	## The colour a control draws its text in now: a button's follows its state, as Godot draws it.

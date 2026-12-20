@@ -191,8 +191,21 @@ func scan_scene(path: String, short: String) -> String:
 	for index in state.get_node_count():
 		var node_path := str(state.get_node_path(index))
 		var type := str(state.get_node_type(index))
-		if type == "" and state.get_node_instance(index) != null:
-			type = "instance"
+		var instanced := state.get_node_instance(index)
+		var props := {}
+		for prop in state.get_node_property_count(index):
+			props[str(state.get_node_property_name(index, prop))] = state.get_node_property_value(index, prop)
+		var groups: Array = Array(state.get_node_groups(index)).map(func(group): return str(group))
+		# An instance is held to the rule as what it is: its scene's root, through instances of
+		# instances, with what this scene changes of it. A scene whose root is a ColorRect is interface
+		# by itself, a stand-in once it is put in the world, and is found where it is put.
+		if type == "" and instanced != null:
+			var inner := root_of(instanced)
+			type = inner[0]
+			var own := props
+			props = inner[1]
+			props.merge(own, true)
+			groups.append_array(inner[2])
 		types[node_path] = type
 		var parent := str(state.get_node_path(index, true))
 		var ui := false
@@ -205,23 +218,6 @@ func scan_scene(path: String, short: String) -> String:
 			up = up.get_base_dir() if "/" in up else ("." if up != "." else "")
 		if index == 0 and ClassDB.is_parent_class(type, "Control"):
 			ui = true
-		var props := {}
-		for prop in state.get_node_property_count(index):
-			props[str(state.get_node_property_name(index, prop))] = state.get_node_property_value(index, prop)
-		var groups: Array = Array(state.get_node_groups(index)).map(func(group): return str(group))
-		# An instance is held to the rule as what it is: its scene's root, with what this scene
-		# changes of it. A scene whose root is a ColorRect is interface by itself, a stand-in once it
-		# is put in the world.
-		var instanced := state.get_node_instance(index)
-		if type == "instance" and instanced != null and instanced.get_state().get_node_count() > 0:
-			var inner := instanced.get_state()
-			type = str(inner.get_node_type(0))
-			var own := props
-			props = {}
-			for prop in inner.get_node_property_count(0):
-				props[str(inner.get_node_property_name(0, prop))] = inner.get_node_property_value(0, prop)
-			props.merge(own, true)
-			groups.append_array(Array(inner.get_node_groups(0)).map(func(group): return str(group)))
 		var why := stand_in(type, props, groups, ui)
 		if why == "":
 			continue
@@ -231,6 +227,28 @@ func scan_scene(path: String, short: String) -> String:
 			names = [short.get_file(), root_name]
 		add("%s:%s" % [short, inside], path, inside, "%s, in the saved scene" % why, subject_of(names))
 	return ""
+
+
+## The type, properties and groups of a scene's root, as an instance of it is: an instance's root
+## that is itself an instance is followed down, what each level sets winning over the one below.
+static func root_of(packed: PackedScene, depth: int = 0) -> Array:
+	var state := packed.get_state()
+	if state.get_node_count() == 0 or depth > 16:
+		return ["", {}, []]
+	var props := {}
+	for prop in state.get_node_property_count(0):
+		props[str(state.get_node_property_name(0, prop))] = state.get_node_property_value(0, prop)
+	var groups: Array = Array(state.get_node_groups(0)).map(func(group): return str(group))
+	var type := str(state.get_node_type(0))
+	var inner := state.get_node_instance(0)
+	if type == "" and inner != null:
+		var below := root_of(inner, depth + 1)
+		type = below[0]
+		var own := props
+		props = below[1]
+		props.merge(own, true)
+		groups.append_array(below[2])
+	return [type, props, groups]
 
 
 func scan_scripts(project: String) -> void:
@@ -266,8 +284,9 @@ func scan_scripts(project: String) -> void:
 func scan_running() -> void:
 	var level := current_scene.scene_file_path.get_file().get_basename() if current_scene != null else "game"
 	for node in root.find_children("*", "", true, false):
-		# What a saved scene holds was read above; here only what code made.
-		if node.owner != null or node.scene_file_path != "" or node == current_scene:
+		# What a saved scene holds was read above; here only what code made: a node with no owner,
+		# a scene instanced by code among them (its root is held to the rule as a placed one is).
+		if node.owner != null or node == current_scene:
 			continue
 		if node.get_parent() == root:
 			continue

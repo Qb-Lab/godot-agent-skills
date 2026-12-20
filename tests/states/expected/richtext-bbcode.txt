@@ -1,0 +1,4 @@
+# The hint a RichTextLabel sized with [font_size=7]: by hand, and measured at its real size.
+pause-1080-Hint-small
+pause-720-Hint-small
+pause-Hint-override

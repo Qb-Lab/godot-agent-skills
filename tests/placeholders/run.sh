@@ -73,6 +73,8 @@ sys.exit(0 if fine else 1)
 PY
 }
 
+made_gem_found() { grep -q '"made:level:Level/Gem"' "$P/.anticrunch/work/audit/placeholders.json"; }
+pickup_placed() { grep -q '"level:Level/Pickup"' "$P/.anticrunch/work/audit/placeholders.json" && ! grep -q '"actors/pickup:' "$P/.anticrunch/work/audit/placeholders.json"; }
 gem_found() { grep -q '"level:Level/Gem"' "$P/.anticrunch/work/audit/placeholders.json"; }
 player_saves_kept() { grep -q 'volume=0.3' "$U/settings.cfg" && [ ! -e "$U.states-aside" ]; }
 key_found() { # the key among the findings, and nothing allowed
@@ -101,6 +103,29 @@ text += '\n[node name="Gem" parent="." instance=ExtResource("10")]\noffset_left 
 open(path, "w", newline="\n").write(text)
 PY
   audit colorrect-root 10 gem_found
+fi
+
+if wanted spawned-gem; then # the same scene made by the game's code while it plays: a stand-in too
+  copy
+  printf '[gd_scene format=3]\n\n[node name="Gem" type="ColorRect"]\noffset_right = 16.0\noffset_bottom = 16.0\ncolor = Color(0.2, 0.9, 0.6, 1)\n' > "$P/actors/gem.tscn"
+  printf '\nfunc _enter_tree() -> void:\n\tvar gem: Node = load("res://actors/gem.tscn").instantiate()\n\tget_parent().add_child.call_deferred(gem)\n' >> "$P/actors/spawner.gd"
+  audit spawned-gem 10 made_gem_found
+fi
+
+if wanted nested-instance; then # a scene whose root is an instance of the gem, put in the world: found where it is put
+  copy
+  printf '[gd_scene format=3]\n\n[node name="Gem" type="ColorRect"]\noffset_right = 16.0\noffset_bottom = 16.0\ncolor = Color(0.2, 0.9, 0.6, 1)\n' > "$P/actors/gem.tscn"
+  printf '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="PackedScene" path="res://actors/gem.tscn" id="1"]\n\n[node name="Pickup" instance=ExtResource("1")]\n' > "$P/actors/pickup.tscn"
+  "$PY" - "$P/level.tscn" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+text = text.replace("load_steps=8", "load_steps=9", 1)
+text = text.replace('[sub_resource type="PlaceholderTexture2D"', '[ext_resource type="PackedScene" path="res://actors/pickup.tscn" id="10"]\n\n[sub_resource type="PlaceholderTexture2D"', 1)
+text += '\n[node name="Pickup" parent="." instance=ExtResource("10")]\noffset_left = 500.0\noffset_top = 300.0\n'
+open(path, "w", newline="\n").write(text)
+PY
+  audit nested-instance 10 pickup_placed
 fi
 
 if wanted audit-saves; then # the audit plays with a new player's saved files, never the player's own

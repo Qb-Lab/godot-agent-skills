@@ -143,6 +143,21 @@ PY
   states labelsettings 10
 fi
 
+if wanted richtext-bbcode; then # the hint a RichTextLabel sized with BBCode: by hand, and measured at its real size
+  copy
+  "$PY" - "$P/main.tscn" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+old = '[node name="Hint" type="Label" parent="Screens/PauseScreen/Center/Panel/Rows"]\nlayout_mode = 2\ntheme_type_variation = &"Hint"\ntext = "Press Escape to go back to the game"\nhorizontal_alignment = 1\n'
+assert old in text
+text = text.replace(old, '[node name="Hint" type="RichTextLabel" parent="Screens/PauseScreen/Center/Panel/Rows"]\nlayout_mode = 2\nbbcode_enabled = true\nfit_content = true\ntext = "[center][font_size=7]Press Escape to go back to the game[/font_size][/center]"\n')
+open(path, "w", newline="\n").write(text)
+PY
+  sed -i 's/^\t\t\$Screens\/PauseScreen\/Center\/Panel\/Rows\/Hint.theme_type_variation = &"DimHint"/\t\tpass/' "$P/main.gd"
+  states richtext-bbcode 10
+fi
+
 if wanted focus-override; then # the chosen button's focus colour set on the node
   copy
   "$PY" - "$P/main.tscn" <<'PY'
