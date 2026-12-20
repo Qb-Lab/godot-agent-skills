@@ -262,7 +262,7 @@ the play-through proves that a player can get there.
 ## Do not
 
 - Do not draw text with `draw_string`, and do not make the HUD of anything but Controls.
-- Do not style a node by hand (`theme_override_*`, `LabelSettings`): add to the Theme or a type variation of it.
+- Do not style a text by hand (`theme_override_*`, `LabelSettings`, BBCode `[font_size]` or `[color]`, `push_font_size` and the like in code): add to the Theme or a type variation of it.
 - Do not read keys by their names; do not use the mouse pointer to pass a screen.
 - Do not leave the game running behind the pause screen.
 - Do not name a node to pass the check: the reviewer and the final look check judge the pictures.

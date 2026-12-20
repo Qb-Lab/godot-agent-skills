@@ -158,6 +158,37 @@ PY
   states richtext-bbcode 10
 fi
 
+hint_as() { # the pause hint's node replaced by the given lines of .tscn
+  "$PY" - "$P/main.tscn" "$1" <<'PY'
+import sys
+path, lines = sys.argv[1], sys.argv[2].replace("\\n", "\n")
+text = open(path).read()
+old = '[node name="Hint" type="Label" parent="Screens/PauseScreen/Center/Panel/Rows"]\nlayout_mode = 2\ntheme_type_variation = &"Hint"\ntext = "Press Escape to go back to the game"\nhorizontal_alignment = 1\n'
+assert old in text
+text = text.replace(old, lines)
+open(path, "w", newline="\n").write(text)
+PY
+}
+
+if wanted richtext-code-size; then # a RichTextLabel sized in code (push_font_size 7) in a box taller than its text
+  copy
+  hint_as '[node name="Hint" type="RichTextLabel" parent="Screens/PauseScreen/Center/Panel/Rows"]\ncustom_minimum_size = Vector2(380, 40)\nlayout_mode = 2\nfit_content = true\n'
+  printf '\nfunc _enter_tree() -> void:\n\tvar hint := get_node("Screens/PauseScreen/Center/Panel/Rows/Hint") as RichTextLabel\n\thint.push_font_size(7)\n\thint.add_text("Press Escape to go back to the game")\n\thint.pop()\n' >> "$P/main.gd"
+  states richtext-code-size 10
+fi
+
+if wanted bbcode-tall; then # [font_size=7] on a second line in a tall box: the BBCode size rule alone finds it
+  copy
+  hint_as '[node name="Hint" type="RichTextLabel" parent="Screens/PauseScreen/Center/Panel/Rows"]\ncustom_minimum_size = Vector2(380, 90)\nlayout_mode = 2\nbbcode_enabled = true\ntext = "[center]Press Escape to go back\n[font_size=7]to the game[/font_size][/center]"\n'
+  states bbcode-tall 10
+fi
+
+if wanted wrapped-texts; then # no false alarm: a wrapped Label of two lines and a RichTextLabel without fit_content
+  copy
+  hint_as '[node name="Hint" type="Label" parent="Screens/PauseScreen/Center/Panel/Rows"]\ncustom_minimum_size = Vector2(300, 0)\nlayout_mode = 2\ntheme_type_variation = &"Hint"\ntext = "Press Escape to go back to the game where you left it"\nhorizontal_alignment = 1\nautowrap_mode = 3\n\n[node name="Note" type="RichTextLabel" parent="Screens/PauseScreen/Center/Panel/Rows"]\ncustom_minimum_size = Vector2(380, 90)\nlayout_mode = 2\ntext = "The round waits for you. Nothing moves while this is open."\n'
+  states wrapped-texts 0
+fi
+
 if wanted focus-override; then # the chosen button's focus colour set on the node
   copy
   "$PY" - "$P/main.tscn" <<'PY'
