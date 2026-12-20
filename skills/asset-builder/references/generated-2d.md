@@ -191,7 +191,7 @@ by two, made from the concept with `subject`, `wide`, `high`, `transparent`. The
 the shared `character-motion` skill. Cut it with:
 
 ```bash
-... kiln_art.gd -- sheet art/source/player/walk.png assets/player/walk.png cols=4 rows=2 air=0 height=140
+... anticrunch_art.gd -- sheet art/source/player/walk.png assets/player/walk.png cols=4 rows=2 air=0 height=140
 ```
 
 and play the eight regions as a `SpriteFrames` animation at 10 to 12 frames a second

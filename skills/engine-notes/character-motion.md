@@ -3,12 +3,12 @@
 **This pack's pipelines build 2D games** (`game-interview.md`): a character moves as a sprite
 sheet or as the cutout. A rigged 3D model is for a 3D game made in the chat.
 
-**A sprite sheet.** `asset-builder`'s art tool cuts it, `tools/kiln_art.gd` (copied into the
+**A sprite sheet.** `asset-builder`'s art tool cuts it, `tools/anticrunch_art.gd` (copied into the
 project by the plan step of `game-mvp`; without one, copy it from
-`$SKILL_DIR/../game-director/scripts/kiln_art.gd`). The eight-frame walk:
+`$SKILL_DIR/../game-director/scripts/anticrunch_art.gd`). The eight-frame walk:
 
 ```bash
-"$GODOT_BIN" --headless --path . --script res://tools/kiln_art.gd -- sheet art/source/<name>/walk.png assets/<name>/walk.png cols=4 rows=2 air=0 height=140
+"$GODOT_BIN" --headless --path . --script res://tools/anticrunch_art.gd -- sheet art/source/<name>/walk.png assets/<name>/walk.png cols=4 rows=2 air=0 height=140
 ```
 
 `art/source/` has a `.gdignore`, so the picture as it came is not imported. `walk.json` beside
@@ -39,5 +39,5 @@ tiny), so frame a camera on the height, not on the AABB.
 what it can (`.glb`, `.gltf`, `.png`, `.ogg`, `.wav`; `.fbx` through its FBX importer); delete
 what the game does not use so the import stays short. A Kenney character pack's clips are on
 its own skeleton: play them with its own model, not with a generated one. Tiles go through
-`kiln_art.gd atlas` only when they are one picture; a pack's tiles are usually one file each,
+`anticrunch_art.gd atlas` only when they are one picture; a pack's tiles are usually one file each,
 put into a `TileSetAtlasSource` by script.
