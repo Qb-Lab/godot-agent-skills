@@ -90,8 +90,10 @@ const BLIND_SECONDS := 30.0
 const STEP_SECONDS := 0.4
 
 const RAW_KEYS := "\\b(is_key_pressed|is_physical_key_pressed|is_key_label_pressed)\\s*\\(|\\b(physical_keycode|keycode|key_label)\\s*(?:==|!=)|\\bmatch\\s+[\\w.]*?\\b(physical_keycode|keycode|key_label)\\s*:"
-## What styles a RichTextLabel's text by hand in code, as theme_override_* does on a node.
+## What styles a RichTextLabel's text by hand in code, as theme_override_* does on a node: a push_*
+## call, or BBCode with a size, a colour, a font or an outline added with append_text or parse_bbcode.
 const PUSHED_STYLE := "\\b(push_font_size|push_color|push_font|push_outline_size|push_outline_color)\\s*\\("
+const APPENDED_STYLE := "\\b(append_text|parse_bbcode)\\s*\\([^\\n]*\\[(font_size|color|font|outline_size|outline_color)\\b"
 const CANVAS_TEXT := "\\b(draw_string|draw_string_outline|draw_multiline_string|draw_multiline_string_outline|draw_char|draw_char_outline)\\s*\\("
 
 
@@ -270,11 +272,11 @@ class Watch extends RefCounted:
 			# Whatever styles it, a text drawn in a box shorter than its size is no taller than the box.
 			if scale > 0.0 and rect.size.y > 0.0:
 				px = minf(px, rect.size.y / scale)
-			# A RichTextLabel's lines are no taller than its content takes, however tall its box, and
-			# whatever styled it (BBCode, or push_font_size in code): its content's height a line.
+			# A RichTextLabel's smallest line is what is measured, however tall its box, and whatever
+			# styled it (BBCode in its text or added from code, push_font_size): each line's height in
+			# the layout, wrapped lines each their own.
 			if c is RichTextLabel and (c as RichTextLabel).get_content_height() > 0:
-				var rich := c as RichTextLabel
-				px = minf(px, float(rich.get_content_height()) / float(maxi(1, rich.get_line_count())))
+				px = minf(px, smallest_line(c as RichTextLabel))
 			texts.append({
 				"name": str(c.name), "text": text.substr(0, 200),
 				"color": [roundi(color.r * 255), roundi(color.g * 255), roundi(color.b * 255)],
@@ -284,6 +286,21 @@ class Watch extends RefCounted:
 				"overrides": overrides,
 			})
 		return {"held": true, "scale": scale, "theme": theme_of(node), "texts": texts, "of": str(node.name)}
+
+	## The height of a RichTextLabel's lowest line, from its layout: the distance from each line's
+	## top to the next one's, the last one's to the end of the content.
+	static func smallest_line(rich: RichTextLabel) -> float:
+		var lines := rich.get_line_count()
+		var content := float(rich.get_content_height())
+		if lines <= 1:
+			return content
+		var least := content
+		for line in lines:
+			var top := rich.get_line_offset(line)
+			var below := rich.get_line_offset(line + 1) if line + 1 < lines else content
+			if below > top:
+				least = minf(least, below - top)
+		return least
 
 	## What of a text control is styled by hand, not by the Theme: every theme_override_* it has,
 	## and a LabelSettings.
@@ -1198,11 +1215,16 @@ static func judge_canvas(report: Report, sources: Dictionary) -> void:
 			report.add("ui-draw-%s" % path, path, "draws text with %s" % ", ".join(found),
 					"text on screen is a Label or a Button styled by the Theme (godot-ui): drawn text has no layout, no scaling and no style", "HUD")
 	var pushed := RegEx.create_from_string(PUSHED_STYLE)
+	var appended := RegEx.create_from_string(APPENDED_STYLE)
 	for path in paths:
 		var styles: PackedStringArray = []
 		for match in pushed.search_all(sources[path]):
 			if not match.get_string(1) in styles:
 				styles.append(match.get_string(1))
+		for match in appended.search_all(sources[path]):
+			var said := "%s with [%s]" % [match.get_string(1), match.get_string(2)]
+			if not said in styles:
+				styles.append(said)
 		if styles.size() > 0:
 			styles.sort()
 			report.add("push-%s-override" % path, path, "styles text by hand with %s" % ", ".join(styles),
