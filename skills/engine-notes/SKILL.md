@@ -24,6 +24,7 @@ beside this file:
 | `game-ui-design` | `game-ui-design.md` | what the style sheet becomes: one Theme, its sizes, colours and panels |
 | `ui-review` | `ui-review.md` | where a `ui` item's pictures and measures are, and what in the code is a rework |
 | `sound-design` (art-agent-skills) | `sound-design.md` | buses, volume in decibels, loops, and `scripts/check_audio_buses.gd` |
+| `character-motion` | `character-motion.md` | cutting a walk sheet into `SpriteFrames`, a rigged model's clips, where packs go |
 
 Read the one file the skill at work names, and go back to that skill. A shared skill with no
 file here needs nothing of the engine.
