@@ -1,0 +1,3 @@
+# The score drawn with draw_string on a Node2D, and no Control named Hud.
+hud-control
+ui-draw-drawn_score.gd

@@ -17,6 +17,12 @@ The rules this pack exists to enforce are injected by hooks on every prompt, not
 skill. That is deliberate: a router skill only routes if it wins a triggering contest
 against every other pack's router, and two of them advertise harder than this one does.
 
+Their text is one file, `standing-rules.md` beside this one. The hook prints it, and
+Anticrunch gives the same file to a Codex session and to its own agent on the server, where
+no hook runs. In an Anticrunch work item the rules on scene files and on verifying are
+checked as well, whatever agent built it: `game-director/scripts/anticrunch_scenecheck.gd`
+and the play-check are the item's done-check.
+
 See `hooks/` in the pack root. What it does:
 
 | Hook | Event | Effect |
@@ -26,8 +32,7 @@ See `hooks/` in the pack root. What it does:
 | `require-verify.sh` | `Stop` | Blocks ending the turn while Godot source changed and nothing was verified |
 | `verify-baseline.sh` | `SessionStart` | Marks the verification baseline for the session |
 
-If the hooks are not installed, this skill is the fallback and you should apply its rules
-by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
+If the hooks are not installed, read `standing-rules.md` and apply its rules by hand. `scripts/install-hooks.sh` wires them into `settings.json`.
 
 ## What this pack owns
 
@@ -63,8 +68,9 @@ say so rather than doing its job from memory.
 | A turnaround, model sheet, "front side and back" of a character, creature or prop; before a 3D model of a subject; where approved concepts are kept (`art/concept/INDEX.md`) | `concept-turnaround` — three views from the approved concept, recorded on the subject's line of the concept index |
 | "Build it", "build phase N", "make the X", a variant, a cheaper version, any asset or placeholder to produce | `asset-builder` — reads the registry and Art Bible first; blockout before beauty |
 | Terrain, hills, a landscape, a forest, scattered trees or rocks, an outdoor level, a sky, a sun, fog, a time of day | `godot-world` � one script per world, built headless, with a screenshot to approve; blockout scenery only |
-| An agreed MVP scope to turn into a build; "plan the build", "break this down into tasks", a Kiln plan step | `game-director` — the whole game as work items in `.kiln/work/items.json`, core loop first; it plans and builds nothing |
-| A Kiln review of a built code or level item; "is this item really done", a second look at what an agent just built | `work-review` — judges against the item's acceptance lines from pictures, the diff and a run; writes a verdict, changes nothing |
+| An agreed MVP scope to turn into a build; "plan the build", "break this down into tasks", an Anticrunch plan step | `game-director` — the whole game as work items in `.anticrunch/work/items.json`, core loop first; it plans and builds nothing |
+| A screen, a menu, the HUD, pause or settings; text on screen; a `ui` item; a failed states check or ui review | `godot-ui` — Control nodes styled by one Theme, never `draw_string`; input actions with a gamepad button each; settings kept; the play-through `res://playthrough.gd` |
+| An Anticrunch review of a built code or level item; "is this item really done", a second look at what an agent just built | `work-review` — judges against the item's acceptance lines from pictures, the diff and a run; writes a verdict, changes nothing |
 | "Review / check / approve this asset", something "looks off" or "out of scale", before marking an asset done | `asset-review` — the separated judge; the only thing that sets VALIDATED |
 | A Steam store page, store copy, short or long description, tags, store localization, release-date presentation, wishlists, Coming Soon, announcing the game | `steam-store-page` — funnel order, and every claim labelled OFFICIAL / BEST PRACTICE / EXPERIMENT |
 | "Make the capsule", "cut the trailer", "take the store screenshots", a store GIF, "this capsule looks AI-generated" | `steam-store-assets` — candidates, then the thumbnail ladder; Godot staging for captures |

@@ -4,14 +4,14 @@
 input actions `project.godot`. Read a `.tscn` as text (`godot-scene-surgery` describes the
 format); a rule is often a signal connection at the end of that file, not a line of script.
 
-**Where the work is.** Godot's `game-mvp` keeps an item's folder under `.kiln/work/<item id>/`
+**Where the work is.** Godot's `game-mvp` keeps an item's folder under `.anticrunch/work/<item id>/`
 (the pictures in `shots/`, the verdict in `review.json`). The brief gives the paths; use those.
 
 **Running the game.** These write nothing that matters and are the only commands allowed:
 
 ```bash
-"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd
-"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/kiln_playcheck.gd -- res://levels/level_2.tscn
+"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd
+"$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_playcheck.gd -- res://levels/level_2.tscn
 ```
 
 The first plays the main scene for twenty seconds of game time with scripted input and fails

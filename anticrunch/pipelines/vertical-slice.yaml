@@ -1,15 +1,19 @@
-# Kiln pipeline: from a game idea to a playtested prototype.
+# Anticrunch pipeline: from a game idea to a playtested prototype.
 #
-# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
-# session that loads this whole repo as a plugin, starts with the named skill,
-# and knows the project only through the state files below. The order is this
-# pack's greenlight pipeline (see skills/using-godot-skills):
+# Anticrunch (the studio's desktop agent) reads this file. Each step runs in a
+# fresh session that loads this whole repo as a plugin, starts with the named
+# skill, and knows the project only through the state files below. The order is
+# this pack's greenlight pipeline (see skills/using-godot-skills):
 #   market-scan -> concept-eval -> scope-control -> loop-and-economy
 #   -> write-plan -> build-loop + godot-verify -> playtest-review
 #
 # A gate pauses the run for the user's answer. The next session is given that
 # answer and told to record it with design-record.
 
+# The oldest Anticrunch that offers this file: the first one that moves a project
+# made with the old file names over to the names used here. An older app says to
+# update, and a run it has already started keeps the definition it started with.
+app: 0.2.0
 id: vertical-slice
 name: Godot vertical slice
 engine: godot
@@ -88,10 +92,16 @@ steps:
     inputs:
       plan: docs/plans/prototype.md
       verify: godot-verify after every change
+      checks: first copy Anticrunch's check scripts into tools/ with scripts/install.gd of the game-director skill (the command in its Step 1); use nothing else of that skill
     gate:
       question: Play the prototype. Is the core loop worth continuing?
       options: [Continue, Rework, Stop]
-    done: { command: godot --headless --path . --quit }
+    # The first finds a broken scene, resource or script anywhere in the project,
+    # which Godot does not say by itself. The second is the check this step always had.
+    done:
+      commands:
+        - godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+        - godot --headless --path . --quit
     playable: true
 
   - id: playtest

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "assets": [
+    { "id": "player", "kind": "image", "path": "art/player.png", "source": "generated" },
+    { "id": "ground", "kind": "image", "path": "art/ground.svg", "source": "generated" },
+    { "id": "enemy", "kind": "image", "path": "art/enemy.svg", "source": "generated" },
+    { "id": "crate", "kind": "image", "path": "art/crate.png", "source": "planned" },
+    { "id": "concept-a", "kind": "concept", "path": "docs/design/concepts/a.png", "source": "generated" }
+  ]
+}

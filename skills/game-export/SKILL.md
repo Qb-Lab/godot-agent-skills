@@ -1,6 +1,6 @@
 ---
 name: game-export
-description: Export a finished Godot game as a Windows program a friend can run without Godot, pack it into one zip, and prove it by starting the exported program once outside the editor. Use when Kiln opens the export step of a game pipeline; when the user asks to export, package, build or ship the game, wants an exe, a zip or "something to send to a friend"; or when an exported game does not start, shows a grey window, or is missing a picture or a sound that the editor shows.
+description: Export a finished Godot game as a Windows program a friend can run without Godot, pack it into one zip, and prove it by starting the exported program once outside the editor. Use when Anticrunch opens the export step of a game pipeline; when the user asks to export, package, build or ship the game, wants an exe, a zip or "something to send to a friend"; or when an exported game does not start, shows a grey window, or is missing a picture or a sound that the editor shows.
 category: production
 ---
 
@@ -17,15 +17,15 @@ You do not improve the game on the way out.
 
 ## What must be true before you start
 
-- The game plays: `tools/kiln_playcheck.gd` passed for the last item built. If it does not
+- The game plays: `tools/anticrunch_playcheck.gd` passed for the last item built. If it does not
   pass now, stop and say so. An export of a broken game is a broken program.
-- Godot's export templates for the Godot on this machine are installed. Kiln checks that
+- Godot's export templates for the Godot on this machine are installed. Anticrunch checks that
   some are (the session's starting context lists "Godot export template for Windows"), not
   that their version is the engine's. If the export says `No export template found`, that
   is the case: say which version it asked for and stop. **Never download templates.** The
   user installs them from Godot's own editor (Editor, Manage Export Templates).
-- `tools/kiln_export.gd` is in the project. If it is not (the project was planned before
-  this skill existed), copy Kiln's scripts again:
+- `tools/anticrunch_export.gd` is in the project. If it is not (the project was planned before
+  this skill existed), copy Anticrunch's scripts again:
 
   ```bash
   "$GODOT_BIN" --headless --path . --script "<folder of this SKILL.md>/../game-director/scripts/install.gd"
@@ -59,7 +59,7 @@ application/modify_resources=false
   dashes only: `Ember-Run.exe`. No spaces: the command below is run unquoted.
 - `embed_pck=true` makes the game one file. A friend cannot lose half of it.
 - `modify_resources=false` leaves the program's icon and details as the template's. Setting
-  them needs a tool (`rcedit`) Kiln does not have. Say in your reply that the icon is
+  them needs a tool (`rcedit`) Anticrunch does not have. Say in your reply that the icon is
   Godot's.
 - The preset is named `windows`, one word, for the same reason as the name.
 
@@ -95,7 +95,7 @@ under the name that is already there.
 ## 4. Pack
 
 ```bash
-"$GODOT_BIN" --headless --path . --script res://tools/kiln_export.gd -- pack
+"$GODOT_BIN" --headless --path . --script res://tools/anticrunch_export.gd -- pack
 ```
 
 This writes `build/<Name>-windows.zip` with everything in `build/windows/`. That zip is
@@ -104,22 +104,22 @@ what the user sends.
 ## 5. Start it once
 
 ```bash
-"$GODOT_BIN" --headless --path . --script res://tools/kiln_export.gd
+"$GODOT_BIN" --headless --path . --script res://tools/anticrunch_export.gd
 ```
 
-This is the step's done-check, and Kiln runs it again after you. It starts the exported
+This is the step's done-check, and Anticrunch runs it again after you. It starts the exported
 program by itself, without Godot and without the project folder behind it, for ten seconds
 of game time, and fails when:
 
 | It says | What it means | What to do |
 | --- | --- | --- |
 | `is older than <file>` | The game changed after the export | Export and pack again |
-| `ended with exit code` other than 0, no error listed | The release build crashed. It has none of the editor's checks: a call on a null value is a crash here | Find it with `tools/kiln_playcheck.gd`, which runs the same game with the checks on. Fix it, export again |
+| `ended with exit code` other than 0, no error listed | The release build crashed. It has none of the editor's checks: a call on a null value is a crash here | Find it with `tools/anticrunch_playcheck.gd`, which runs the same game with the checks on. Fix it, export again |
 | `No loader found`, `Failed loading resource`, `Cannot open file` | A file the game loads is not in the program | See "The preset" above: a path built at run time, or a file that is no resource |
 | `was still running` | The game does not get through its first frames | The same as a play-check that hangs |
 | `is missing: run this script with 'pack'` | You exported and did not pack | Step 4 |
 
-A fix here is a change to the game. Run `tools/kiln_playcheck.gd` after it, before you
+A fix here is a change to the game. Run `tools/anticrunch_playcheck.gd` after it, before you
 export again.
 
 ## What it does not prove

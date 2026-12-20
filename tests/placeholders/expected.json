@@ -1,0 +1,74 @@
+{
+  "allowed": [
+    {
+      "id": "level:Level/Key",
+      "reason": "the key is a plain square on purpose: the brief asks for an abstract look (art/allowed-placeholders.txt line 2)"
+    }
+  ],
+  "assets": [
+    {
+      "id": "player",
+      "importStatus": "missing",
+      "placeholder": true
+    },
+    {
+      "id": "ground",
+      "importStatus": "imported",
+      "placeholder": false
+    },
+    {
+      "id": "enemy",
+      "importStatus": "not-imported",
+      "placeholder": true
+    },
+    {
+      "id": "crate",
+      "placeholder": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "actors/crate:Crate/Visual",
+      "subject": "crate",
+      "what": "Crate/Visual",
+      "where": "res://actors/crate.tscn",
+      "why": "a flat Polygon2D with no picture, in the saved scene"
+    },
+    {
+      "id": "level:Level/Coin",
+      "subject": "coin",
+      "what": "Level/Coin",
+      "where": "res://level.tscn",
+      "why": "a Sprite2D of Godot's own icon, in the saved scene"
+    },
+    {
+      "id": "level:Level/Enemy/Shape",
+      "subject": "enemy",
+      "what": "Level/Enemy/Shape",
+      "where": "res://level.tscn",
+      "why": "a flat Polygon2D with no picture, in the saved scene"
+    },
+    {
+      "id": "level:Level/Player/Body",
+      "subject": "player",
+      "what": "Level/Player/Body",
+      "where": "res://level.tscn",
+      "why": "it is in the group placeholder, in the saved scene"
+    },
+    {
+      "id": "made:level:Level/Spark",
+      "subject": "spark",
+      "what": "Level/Spark",
+      "where": "while the game played, in level",
+      "why": "a flat ColorRect in the world, made by the game's code"
+    },
+    {
+      "id": "script:actors/platform.gd",
+      "subject": "platform",
+      "what": "platform.gd",
+      "where": "res://actors/platform.gd",
+      "why": "it draws flat shapes on a Node2D with draw_rect"
+    }
+  ],
+  "version": 1
+}

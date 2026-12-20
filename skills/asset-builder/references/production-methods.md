@@ -16,9 +16,9 @@ command -v magick convert                                                  # Ima
 ```
 
 Image generation depends on what the host session exposes (an MCP tool, an API the user
-configured, or nothing). Check the tools available in the session; do not assume. In a Kiln
-step or work item that generates, it is `mcp__kiln__generate_image` (and `generate_sound`,
-`generate_music` for the sound skills): Kiln calls the service and writes the file into the
+configured, or nothing). Check the tools available in the session; do not assume. In an Anticrunch
+step or work item that generates, it is `mcp__anticrunch__generate_image` (and `generate_sound`,
+`generate_music` for the sound skills): Anticrunch calls the service and writes the file into the
 project. Record the answer in `PRODUCTION.md → Direction & constraints → Tools available`, when
 the project has that file, so later sessions do not re-discover it.
 
@@ -42,7 +42,7 @@ the project has that file, so later sessions do not re-discover it.
 | Hero character body, creature body, signature prop | **Blender** (`blender -b -P script.py` for procedural or batch work; interactive for sculpting) → glTF | primitives past the blockout stage |
 | Hero face, final creature look, key art | **Human artist**, with a spec package (bible sections, spec, blockout screenshots, concept picks) | generated images presented as final |
 | 2D sprites: an enemy, a pickup, a prop | **Generated**, one picture each on a transparent background, trimmed to its content at game size (`generated-2d.md`) | scaling it in the scene; a picture with no style line in its prompt |
-| A 2D tileset | **A generated 4 × 4 atlas, sliced by content** with `tools/kiln_art.gd` (`generated-2d.md`) | slicing by the grid (the rows are never on it); tiles built by script from generated textures (they read as wallpaper) |
+| A 2D tileset | **A generated 4 × 4 atlas, sliced by content** with `tools/anticrunch_art.gd` (`generated-2d.md`) | slicing by the grid (the rows are never on it); tiles built by script from generated textures (they read as wallpaper) |
 | A 2D character | **Cutout**: generated parts, split, moved by code. A **sprite sheet** only when it needs idle, run and jump and nothing more (`generated-2d.md`) | a sheet for a character that will get more actions: each is a new generation that must match |
 | 2D backgrounds | **Generated**, one picture per parallax layer, each followed by its mirror image (`generated-2d.md`) | trusting "repeats without a seam" in a prompt: none did |
 | Pixel art | drawn in Aseprite/Krita by a human or generated + hand-cleaned; palette-constrained | generated pixel art used raw — palette and grid will be wrong |
@@ -73,13 +73,13 @@ write the `.py` and the `EXPORT.md` anyway — a human with Blender runs it in a
 The prompt is assembled from the Art Bible, not improvised: style family, shape language,
 palette words, camera/perspective, the asset's spec, and a negative prompt for what the
 bible forbids. Generate 2–3 variations for a concept; one image is not exploration. Record
-tool, model, prompt, negative prompt, seed, and any reference input on the file entry; Kiln's
+tool, model, prompt, negative prompt, seed, and any reference input on the file entry; Anticrunch's
 `generate_image` writes them itself, as `<name>.gen.json` beside the picture, and the entry
 then only names that file.
 
 **For a 2D game's own art** (sprites, tiles, characters, backgrounds) `generated-2d.md` is
 the method, with the prompts that worked, the one style line every prompt starts with, the
-reference pictures that keep a set together, and the `tools/kiln_art.gd` command that turns
+reference pictures that keep a set together, and the `tools/anticrunch_art.gd` command that turns
 each raw picture into what the game draws. Read it before the first call: no generated
 picture goes into a game as it came back.
 Generated *textures* need palette quantisation and seam checks before use; generated

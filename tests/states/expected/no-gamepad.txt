@@ -1,0 +1,5 @@
+# Every action without its gamepad button.
+input-collect-gamepad
+input-move_left-gamepad
+input-move_right-gamepad
+input-pause-gamepad

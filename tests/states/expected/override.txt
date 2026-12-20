@@ -1,0 +1,2 @@
+# The pause hint coloured by hand.
+pause-Hint-override

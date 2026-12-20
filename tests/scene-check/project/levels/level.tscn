@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3 uid="uid://blevelscene01"]
+
+[ext_resource type="PackedScene" uid="uid://bwalkerscene1" path="res://actors/walker.tscn" id="1_walker"]
+[ext_resource type="PackedScene" uid="uid://bflyerscene01" path="res://actors/flyer.tscn" id="2_flyer"]
+[ext_resource type="PackedScene" path="res://props/lamp.gltf" id="3_lamp"]
+[ext_resource type="Theme" uid="uid://bthemeres0001" path="res://ui/theme.tres" id="4_theme"]
+
+[sub_resource type="GDScript" id="GDScript_level"]
+script/source = "extends Node
+
+# Text inside a script is no part of the scene:
+# [node name=\"Nobody\" parent=\"Nowhere\"]
+# ExtResource(\"9_nothing\") and an open bracket (
+var lines := [\"uid://nothing\"]
+
+func _on_hurt() -> void:
+	pass
+"
+
+[node name="Level" type="Node"]
+script = SubResource("GDScript_level")
+
+[node name="Walker" parent="." instance=ExtResource("1_walker")]
+
+[node name="Mark" type="Polygon2D" parent="Walker/Area" index="1"]
+polygon = PackedVector2Array(0, 0, 4, 0, 4, 4)
+
+[node name="Flyer" parent="." instance=ExtResource("2_flyer")]
+position = Vector2(80, 0)
+
+[node name="Lamp" parent="." instance=ExtResource("3_lamp")]
+
+[node name="Glow" type="Node3D" parent="Lamp/Post/Bulb" index="0"]
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="Screen"]
+theme = ExtResource("4_theme")
+metadata/notes = {
+"list": [1, 2, "a ] in a text"],
+&"name": "x"
+}
+
+[connection signal="hurt" from="Walker" to="." method="_on_hurt"]
+[connection signal="area_entered" from="Flyer/Area" to="Walker" method="hit"]
+
+[editable path="Walker"]
+[editable path="Lamp"]

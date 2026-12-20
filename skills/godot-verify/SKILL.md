@@ -42,6 +42,16 @@ The cheapest check, and the one that catches broken scene files:
 godot --headless --path . --quit
 ```
 
+That run loads the main scene and what it reaches, nothing more. Godot 4.7's `--import` and
+`--quit` both exit with 0, and may print nothing, when a scene names a resource that is gone,
+uses an id twice, or has a script whose parent class is gone. To find those anywhere in the
+project, run the scene check that Anticrunch's items are held to. It sits in the
+`game-director` skill; a project Anticrunch planned has it in `tools/`:
+
+```bash
+godot --headless --path . --script res://tools/anticrunch_scenecheck.gd
+```
+
 ## Level 2: does the script parse?
 
 ```bash
@@ -108,6 +118,34 @@ What counts as a pass:
 
 If any of those is not true, the change is not done. Report the actual error text rather than
 paraphrasing it — the exact message is what the user will search for.
+
+## A headless check that means something
+
+*Adapted from the skill `godot-gdscript-headless-testing` of awesome-gamedev-agent-skills
+(Apache-2.0), and MODIFIED: see the pack's NOTICE.* A script a session writes to test or check
+something (`extends SceneTree`, run with `--headless --script`) is worth only its exit code, and
+**Godot's exit code is only what the script passes to `quit()`**: a `SCRIPT ERROR`, a
+`push_error()` or a failed `assert()` changes nothing.
+
+- **Count the failures yourself** and end with `quit(1 if failed > 0 else 0)`. Never fail a check
+  with a bare `assert()`: in a debug build it stops `_initialize()` before `quit()`, and the process
+  never ends.
+- **Count a test that died halfway**: a runtime error ends only that function, which returns its
+  default (`false`, `null`), so a test returns `true` on its last line and the runner counts any
+  other answer as a failure.
+- **Never wait for a node that can be freed.** A check that waits for the scene it started will
+  wait for ever once a menu changes the scene (`change_scene_to_file` frees it): keep what you need
+  in a variable of your own (`var started := true`), and give every wait a limit in real seconds.
+  Anticrunch's play-check and capture had exactly this bug until polished-mvp phase 14b.
+- **Before the first frame `root` is not in the tree**: a `Timer` started in `_initialize()` never
+  fires. `await process_frame` first, and await timers of the tree (`create_timer()`), which a freed
+  node cannot take with it.
+- **Import a fresh copy first** (`--headless --path . --import`): without `.godot/` a `class_name`
+  is unknown and pictures do not load.
+- **Break it once**: change one expected value on purpose and see the exit code become 1, then put
+  it back. A runner that always exits 0 passes for ever.
+- A run that only plays the game exits 0 after errors too: scan its output for `SCRIPT ERROR` and
+  `Parse Error`, as above, or use the play-check, which counts them.
 
 ## The bundled runner
 

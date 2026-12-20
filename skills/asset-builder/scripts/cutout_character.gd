@@ -4,7 +4,7 @@ extends Node2D
 ## or beside the character it is for) and change the numbers: where each part
 ## joins the body, and the poses. A new action is one more branch in `show_state`.
 ##
-## The parts are the files tools/kiln_art.gd wrote in `parts` mode: one PNG per
+## The parts are the files tools/anticrunch_art.gd wrote in `parts` mode: one PNG per
 ## part in `parts_dir`, all at one scale. The arm and the leg are each used
 ## twice, the far one darker. A part that is not there is left out, so a
 ## character without a tail needs no change.

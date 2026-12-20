@@ -1,0 +1,2 @@
+# The stand-ins this fixture lets stand, as a game's planner would.
+level:Level/Key — the key is a plain square on purpose: the brief asks for an abstract look

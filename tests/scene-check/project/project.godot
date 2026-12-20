@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="Scene check fixture"
+run/main_scene="res://levels/level.tscn"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+Score="*res://score.gd"
+
+[gui]
+
+theme/custom="res://ui/theme.tres"

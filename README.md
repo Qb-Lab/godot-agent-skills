@@ -32,6 +32,11 @@ installed, ~140 skill descriptions compete for the same slot. Hooks do not compe
 | `require-verify.sh` | `Stop` | Blocks ending the turn while `.gd`/`.tscn`/`.tres` changed and nothing was verified. Nudges once per turn, never loops. |
 | `verify-baseline.sh` | `SessionStart` | Marks the verification baseline for the session. |
 
+The rules themselves are one file, `skills/using-godot-skills/standing-rules.md`. Anticrunch
+gives it to the agents that run no hooks (Codex, and its own on the server), and holds every
+work item to it with a check: `skills/game-director/scripts/anticrunch_scenecheck.gd`, tested
+by `tests/scene-check/run.sh` with a real Godot.
+
 The `PreToolUse` and `Stop` hooks are the pack's two founding rules turned from prose into
 enforcement. Both degrade quietly: no Godot project, no engine binary, or malformed input and
 they exit silently rather than blocking work.
@@ -56,7 +61,8 @@ skill, and so does the asset registry's tool (`asset-builder/scripts/registry.py
 |---|---|
 | `godot-scene-surgery` | Safe `.tscn`/`.tres` editing, uid and `load_steps` rules, merge-conflict handling |
 | `godot4-api-guard` | Godot 3 → 4 translation tables, plus drift inside Godot 4's own minor versions |
-| `godot-verify` | The verify-before-claiming rule; headless import, parse checks, GdUnit4/GUT, honest exit-code reading |
+| `godot-verify` | The verify-before-claiming rule; headless import, parse checks, GdUnit4/GUT, honest exit-code reading, and headless checks whose exit code means something |
+| `godot-ui` | A game's screens and HUD as Control nodes styled by one Theme, never `draw_string`; input actions with a gamepad button each; settings kept in `user://` and heard on an audio bus; the play-through (`res://playthrough.gd`) that Anticrunch's states check, beauty pictures and ui capture play the game by |
 | `codex-review` | Bounded Codex review loop over the staged changeset, tuned for Godot bug classes; engine-verified fixes |
 
 ### Productivity — workflow, engine-agnostic
@@ -109,11 +115,11 @@ taste stays a human call.
 | Skill | Purpose |
 |---|---|
 | `art-direction` | The design-side `grill-me`: one decision at a time, taught before asked, options with tradeoffs and a recommendation — then five curated visual-concept images of one gameplay moment to compare and refine before the Art Bible locks — producing the Art Bible, the production plan, and buildable asset specs |
-| `asset-builder` | Executes approved asset work by the right method — blockout before beauty, shader not texture, kit not thirty walls — and leaves it game-ready in Godot with its state recorded. For a 2D game's own art it has pictures made with Kiln's `generate_image` and cuts them to the game by the methods that were tried and held (`references/generated-2d.md`): single sprites, a tile atlas sliced by content, a cutout character moved by code, mirrored backgrounds |
+| `asset-builder` | Executes approved asset work by the right method — blockout before beauty, shader not texture, kit not thirty walls — and leaves it game-ready in Godot with its state recorded. For a 2D game's own art it has pictures made with Anticrunch's `generate_image` and cuts them to the game by the methods that were tried and held (`references/generated-2d.md`): single sprites, a tile atlas sliced by content, a cutout character moved by code, mirrored backgrounds |
 | `concept-turnaround` | Front, side and back views of one approved character, creature or prop in one picture, made from its concept with Anticrunch's `generate_image` (`subject`), checked against it, cut into single views, and recorded on its line of `art/concept/INDEX.md`, the index of approved concepts every later picture of the subject is made from |
 | `godot-world` | A small outdoor world by script: noise terrain with collision, scattered foliage, water, and lighting presets, saved as a scene with a screenshot for approval. Blockout scenery, not a terrain system; the screenshot needs a display |
-| `game-director` | The whole first version of a 2D game as work items, each small enough for one session to build and one reviewer to judge, core loop first on placeholder shapes; written to `.kiln/work/items.json` for Kiln to build one at a time. Art and sound items come after the core loop, each naming the placeholder it replaces. In change mode it plans what the user asked to have changed as new items, records what changes the design, and asks when a request is unclear or contradicts a decision. Carries Kiln's play-check and capture scripts, and `kiln_art.gd`, which turns a generated picture into what the game draws |
-| `work-review` | The judge of a built code or level item: looks at the pictures Kiln took, reads what changed, runs the game without changing it, and writes a pass or rework verdict with notes a builder can act on |
+| `game-director` | The whole first version of a 2D game as work items, each small enough for one session to build and one reviewer to judge, core loop first on placeholder shapes; written to `.anticrunch/work/items.json` for Anticrunch to build one at a time. Art and sound items come after the core loop, each naming the placeholder it replaces. It also plans the samples (a character, a place, the HUD and the title, shown in the running game before the rest). In change mode it plans what the user asked to have changed as new items, records what changes the design, and asks when a request is unclear or contradicts a decision. Carries Anticrunch's scene check, play-check and capture scripts, the states check and the placeholder audit a Polished MVP is held to, and `anticrunch_art.gd`, which turns a generated picture into what the game draws |
+| `work-review` | The judge of a built code or level item: looks at the pictures Anticrunch took, reads what changed, runs the game without changing it, and writes a pass or rework verdict with notes a builder can act on |
 | `game-export` | The finished game as a Windows program a friend can run without Godot: one export preset, the program in `build/windows/`, one zip beside it, and a check that starts the exported program by itself and fails on a crash, a script error or a file that was left out. Needs Godot's export templates installed; never downloads them |
 | `asset-review` | The separated judge: inspects the real files and scenes against concept, Art Bible, spec, budgets, and Godot practice; the only thing that marks an asset VALIDATED |
 | `steam-store-assets` | Capsule, logo, trailer, screenshots and store GIFs — produced as candidates, judged on the thumbnail ladder rather than at full size, captured deterministically in Godot |
@@ -152,8 +158,9 @@ resolution has not been tested at the size that decides.
 `using-godot-skills` — precedence rules and the delegation map for composing with other packs.
 
 `engine-notes` — the Godot side of the shared skills: what `write-plan`, `build-loop`,
-`work-review`, `game-feel-review`, `asset-review`, `art-direction`, `concept-turnaround` and
-`game-interview` need to know about Godot, one file each. A shared skill says when to read it.
+`work-review`, `game-feel-review`, `asset-review`, `art-direction`, `concept-turnaround`,
+`game-interview`, `game-ui-design` and `ui-review` (and art-agent-skills' `sound-design`) need to
+know about Godot, one file each. A shared skill says when to read it.
 
 ## Composing with other packs
 
@@ -275,4 +282,6 @@ substantial fraction of published skills across the ecosystem.
 
 ## License
 
-MIT
+MIT. `skills/game-director/scripts/anticrunch_scenecheck.gd`, `skills/godot-ui`, parts of
+`anticrunch_states.gd`, `godot-verify` and `engine-notes` are adapted from files under the Apache
+License 2.0, each marked MODIFIED: see [NOTICE](NOTICE) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).

@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://bwalkerscene1"]
+
+[ext_resource type="Script" uid="uid://xvbgl12vsrqq" path="res://actors/walker.gd" id="1_walk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(20, 30)
+
+[node name="Walker" type="Node2D"]
+script = ExtResource("1_walk")
+speed = 60.0
+
+[node name="Area" type="Area2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Area"]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_body")

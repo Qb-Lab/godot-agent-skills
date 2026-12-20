@@ -1,0 +1,7 @@
+{
+ "exit": 10,
+ "ids": [
+  "state-fail",
+  "state-retry"
+ ]
+}

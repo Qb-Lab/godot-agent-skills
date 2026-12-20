@@ -54,7 +54,7 @@ or a primitive.
 
 ## A generated 2D asset
 
-It is cut to its size by `tools/kiln_art.gd` (for tiles, the `ground.json` it writes beside
+It is cut to its size by `tools/anticrunch_art.gd` (for tiles, the `ground.json` it writes beside
 the atlas has each row's `surface`). So a `scale` on the asset's node other than 1 is a finding, and so is a sprite
-whose `offset` is not at its feet. An item's pictures are in `.kiln/work/<item id>/shots/` and
-its board is `.kiln/work/<item id>/board.png`; the brief gives the paths.
+whose `offset` is not at its feet. An item's pictures are in `.anticrunch/work/<item id>/shots/` and
+its board is `.anticrunch/work/<item id>/board.png`; the brief gives the paths.
