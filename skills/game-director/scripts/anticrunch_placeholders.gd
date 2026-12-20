@@ -2,6 +2,7 @@ extends SceneTree
 ## Lists the placeholders still in the game: Anticrunch's placeholder audit of a Godot game
 ## (polished-mvp phase 14b). Copied into the game project as tools/anticrunch_placeholders.gd by
 ## the game-director skill; Anticrunch runs it as the build's audit, after every item has ended.
+## The game's saved files (user://) are put aside while it plays, and put back.
 ##
 ##   "$GODOT_BIN" --headless --fixed-fps 60 --path . --script res://tools/anticrunch_placeholders.gd
 ##
@@ -57,6 +58,7 @@ const CONTROLS := ["Control", "Container", "Button", "Label", "Panel", "Rect", "
 
 var _found := {}
 var _playing: States.Playing = null
+var _aside := false
 var _done := false
 
 
@@ -70,6 +72,12 @@ func _initialize() -> void:
 		if why != "":
 			return _end(_failed(why))
 	scan_scripts(project)
+	# The play-through plays with a new player's saved files, never the player's own (user:// is
+	# put aside, and back once the audit ends).
+	var aside: Variant = States.put_aside()
+	if aside != null:
+		return _end(_failed(aside.why))
+	_aside = true
 	_playing = States.Playing.new(self, "")
 	var why := _playing.start()
 	if why != "":
@@ -92,6 +100,9 @@ func _process(delta: float) -> bool:
 
 func _end(code: int) -> bool:
 	_done = true
+	if _aside:
+		_aside = false
+		States.put_back()
 	quit(code)
 	return true
 
@@ -198,6 +209,19 @@ func scan_scene(path: String, short: String) -> String:
 		for prop in state.get_node_property_count(index):
 			props[str(state.get_node_property_name(index, prop))] = state.get_node_property_value(index, prop)
 		var groups: Array = Array(state.get_node_groups(index)).map(func(group): return str(group))
+		# An instance is held to the rule as what it is: its scene's root, with what this scene
+		# changes of it. A scene whose root is a ColorRect is interface by itself, a stand-in once it
+		# is put in the world.
+		var instanced := state.get_node_instance(index)
+		if type == "instance" and instanced != null and instanced.get_state().get_node_count() > 0:
+			var inner := instanced.get_state()
+			type = str(inner.get_node_type(0))
+			var own := props
+			props = {}
+			for prop in inner.get_node_property_count(0):
+				props[str(inner.get_node_property_name(0, prop))] = inner.get_node_property_value(0, prop)
+			props.merge(own, true)
+			groups.append_array(Array(inner.get_node_groups(0)).map(func(group): return str(group)))
 		var why := stand_in(type, props, groups, ui)
 		if why == "":
 			continue

@@ -73,15 +73,29 @@ states() { # name, the exit code wanted; the findings wanted are expected/<name>
 # source for keys read by name; Unreal's Enhanced Input and UMG.
 STATES_PY="$HERE/../../../unreal-agent-skills/skills/unreal-verify/scripts/states.py"
 OWN='^(input-enhanced|input-actions|input-raw-.*|hud-.*|ui-draw-.*|.*-theme|.*-override|settings-volume-bus|playthrough-.*)$'
+# Runs states.py cannot judge, on purpose: their play-through did not pass (states.py exits 2 then,
+# the GDScript judge says so as `playthrough-<size>` and judges what was reached).
+JUDGED_APART=" stuck-playthrough "
 parity() { # name, the ids the GDScript judge found
   [ -f "$STATES_PY" ] || return 0
-  local Q="$WORK/parity" theirs ours
+  local Q="$WORK/parity" theirs ours code
   rm -rf "$Q"; mkdir -p "$Q/.anticrunch/work/final"
   cp -r "$P/.anticrunch/work/final/states" "$Q/.anticrunch/work/final/"
   [ -d "$P/docs" ] && cp -r "$P/docs" "$Q/"
   [ -d "$P/.anticrunch/contract" ] && cp -r "$P/.anticrunch/contract" "$Q/.anticrunch/"
-  "$PY" "$STATES_PY" "$Q" >/dev/null 2>&1
-  theirs="$(ids "$Q/.anticrunch/work/final/states.json" 2>/dev/null | grep -Ev "$OWN")"
+  "$PY" "$STATES_PY" "$Q" >/dev/null 2>&1; code=$?
+  case "$JUDGED_APART" in
+    *" $1 "*)
+      if [ "$code" -eq 2 ] && [ ! -f "$Q/.anticrunch/work/final/states.json" ] && printf '%s\n' "$2" | grep -q '^playthrough-'; then
+        ok "$1, which states.py cannot judge (exit 2), as meant"
+      else bad "$1, as states.py judges it" "meant to be exit 2 there and a play-through finding here; states.py exited $code"; fi
+      return ;;
+  esac
+  if { [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; } || [ ! -f "$Q/.anticrunch/work/final/states.json" ]; then
+    bad "$1, as states.py judges it" "states.py exited $code$([ -f "$Q/.anticrunch/work/final/states.json" ] || echo ' and wrote no report')"
+    return
+  fi
+  theirs="$(ids "$Q/.anticrunch/work/final/states.json" | grep -Ev "$OWN")"
   ours="$(printf '%s\n' "$2" | grep -Ev "$OWN")"
   if [ "$theirs" = "$ours" ]; then ok "$1, as states.py judges it"; else
     bad "$1, as states.py judges it" "the two judges differ" "$(diff <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs") | sed 's/^/STATES diff /')"
@@ -113,6 +127,44 @@ text = text.replace('text = "Press Escape to go back to the game"', 'theme_overr
 open(path, "w", newline="\n").write(text)
 PY
   states override 10
+fi
+
+if wanted labelsettings; then # the hint styled by a LabelSettings of size 7: by hand, and too small
+  copy
+  "$PY" - "$P/main.tscn" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+text = text.replace("load_steps=5", "load_steps=6", 1)
+text = text.replace('[node name="Main"', '[sub_resource type="LabelSettings" id="small"]\nfont_size = 7\nfont_color = Color(0.85, 0.88, 0.92, 1)\n\n[node name="Main"', 1)
+text = text.replace('text = "Press Escape to go back to the game"', 'label_settings = SubResource("small")\ntext = "Press Escape to go back to the game"')
+open(path, "w", newline="\n").write(text)
+PY
+  states labelsettings 10
+fi
+
+if wanted focus-override; then # the chosen button's focus colour set on the node
+  copy
+  "$PY" - "$P/main.tscn" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+text = text.replace('[node name="PlayButton" type="Button" parent="Screens/TitleScreen/Center/Panel/Rows"]\n', '[node name="PlayButton" type="Button" parent="Screens/TitleScreen/Center/Panel/Rows"]\ntheme_override_colors/font_focus_color = Color(1, 1, 0.2, 1)\n')
+open(path, "w", newline="\n").write(text)
+PY
+  states focus-override 10
+fi
+
+if wanted resize-late; then # the game sets its window to 1000 x 600 0.3 s in: not judged as 1920 x 1080
+  copy; variant resize-late; import
+  out="$("$GODOT" --headless --path "$P" --script res://tools/anticrunch_states.gd 2>&1)"; code=$?
+  if [ "$code" -eq 2 ] && printf '%s' "$out" | grep -q 'was drawn at'; then ok resize-late; else bad resize-late "exit $code" "$out"; fi
+fi
+
+if wanted match-keycode; then # a key read by its name in a match
+  copy
+  printf '\nfunc _input(event: InputEvent) -> void:\n\tif event is InputEventKey:\n\t\tmatch event.keycode:\n\t\t\tKEY_E:\n\t\t\t\tpass\n' >> "$P/main.gd"
+  states match-keycode 10
 fi
 
 if wanted drawn-hud; then # the HUD drawn with draw_string on a Node2D, no Control named Hud
@@ -225,6 +277,29 @@ if wanted beauty-none; then # a game that never reaches play has no beauty pictu
   sed -i 's/ groups=\["player"\]//' "$P/main.tscn"
   out="$("$GODOT" --path "$P" --resolution 1920x1080 --fixed-fps 60 --script res://tools/anticrunch_capture.gd -- final-build-1-look beauty 2>&1)"; code=$?
   if [ "$code" -eq 1 ] && printf '%s' "$out" | grep -q 'no level was photographed'; then ok beauty-none; else bad beauty-none "exit $code" "$out"; fi
+fi
+
+if wanted beauty-saves; then # the beauty capture plays with a new player's saved files, never the player's own
+  copy
+  printf 'extends SceneTree\nfunc _initialize() -> void:\n\tprint("USERDIR " + OS.get_user_data_dir())\n\tquit()\n' > "$P/tools/userdir.gd"
+  import; U="$(user_dir)"
+  rm -rf "$U.states-aside" "$U.states-crashed"; mkdir -p "$U"; printf '[audio]\n\nvolume=0.3\n' > "$U/settings.cfg"
+  "$GODOT" --path "$P" --resolution 1920x1080 --fixed-fps 60 --script res://tools/anticrunch_capture.gd -- final-build-1-look beauty >/dev/null 2>&1; code=$?
+  if [ "$code" -eq 0 ] && grep -q 'volume=0.3' "$U/settings.cfg" && [ ! -e "$U.states-aside" ]; then ok beauty-saves
+  else bad beauty-saves "exit $code; the player's settings.cfg: $(tr '\n' ' ' < "$U/settings.cfg")"; fi
+  rm -f "$U/settings.cfg"
+fi
+
+if wanted beauty-resize-late; then # a game that changes its window is not photographed at another size
+  copy; variant resize-late; import
+  out="$("$GODOT" --path "$P" --resolution 1920x1080 --fixed-fps 60 --script res://tools/anticrunch_capture.gd -- final-build-1-look beauty 2>&1)"; code=$?
+  if [ "$code" -eq 1 ] && printf '%s' "$out" | grep -q 'drawn at'; then ok beauty-resize-late; else bad beauty-resize-late "exit $code" "$out"; fi
+fi
+
+if wanted ui-resize-late; then
+  copy; variant resize-late; import
+  out="$("$GODOT" --path "$P" --resolution 1280x720 --script res://tools/anticrunch_capture.gd -- screens ui 2>&1)"; code=$?
+  if [ "$code" -eq 1 ] && printf '%s' "$out" | grep -q 'was drawn at'; then ok ui-resize-late; else bad ui-resize-late "exit $code" "$out"; fi
 fi
 
 if wanted ui; then # the screens at both sizes, measured

@@ -100,9 +100,11 @@ theme/custom="res://ui/theme.tres"
 - **Every font, size, colour and panel is in the Theme**: `default_font_size`, `Label/colors/font_color`,
   `Button/styles/normal`, `PanelContainer/styles/panel`. A text that differs (a title, a hint) takes a
   **type variation** of the Theme (`Title/base_type = &"Label"`, `Title/font_sizes/font_size = 56`, and
-  `theme_type_variation = &"Title"` on the Label), never a `theme_override_*` on the node: the states
-  check fails a text coloured, sized or given a font by hand (`<state>-<name>-override`), and a screen
-  that takes none of the project's Theme (`<state>-theme`).
+  `theme_type_variation = &"Title"` on the Label), never a `theme_override_*` on the node (any of them:
+  a focus colour, an outline, a spacing) and never a `LabelSettings`, which draws in its own size,
+  colour and font: the states check fails a text styled by hand (`<state>-<name>-override`, measured
+  at the size and colour it is really drawn in), and a screen that takes none of the project's Theme
+  (`<state>-theme`).
 - **Text is at least 18 pixels high at 1920 x 1080**, and has a contrast of at least 4.5 to 1 against
   what is behind it; the check measures both in the pictures, at 1080 and at 720.
 - **A button's focus colour** (`font_focus_color`) is what the check measures on the chosen button:
@@ -260,7 +262,7 @@ the play-through proves that a player can get there.
 ## Do not
 
 - Do not draw text with `draw_string`, and do not make the HUD of anything but Controls.
-- Do not style a node by hand (`theme_override_*`): add to the Theme or a type variation of it.
+- Do not style a node by hand (`theme_override_*`, `LabelSettings`): add to the Theme or a type variation of it.
 - Do not read keys by their names; do not use the mouse pointer to pass a screen.
 - Do not leave the game running behind the pause screen.
 - Do not name a node to pass the check: the reviewer and the final look check judge the pictures.

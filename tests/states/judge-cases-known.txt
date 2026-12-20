@@ -1,0 +1,4 @@
+# Cases of judge-cases/ where the GDScript judge is meant to differ from states.py, one a line:
+# <case> <ids it must find, as a regex>. The play-through of the run failed: states.py cannot judge
+# it (exit 2); the GDScript judge says so as a finding of the play-through and judges what it reached.
+cannot_judge_a_run_that_failed_or_was_drawn_at_another_size_or_wrote_nothing-1 playthrough-1080

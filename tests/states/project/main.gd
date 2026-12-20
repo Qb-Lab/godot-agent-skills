@@ -33,6 +33,9 @@ func _ready() -> void:
 				for event in InputMap.action_get_events(action):
 					if event is InputEventJoypadButton:
 						InputMap.action_erase_event(action, event)
+	if variant("resize-late"):
+		# A game that sets its own window size a moment after it starts.
+		get_tree().create_timer(0.3, true).timeout.connect(func() -> void: get_window().size = Vector2i(1000, 600))
 	if variant("low-contrast"):
 		$Screens/PauseScreen/Center/Panel/Rows/Hint.theme_type_variation = &"DimHint"
 	$Screens/TitleScreen/Center/Panel/Rows/PlayButton.pressed.connect(_start)

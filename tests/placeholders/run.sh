@@ -73,6 +73,8 @@ sys.exit(0 if fine else 1)
 PY
 }
 
+gem_found() { grep -q '"level:Level/Gem"' "$P/.anticrunch/work/audit/placeholders.json"; }
+player_saves_kept() { grep -q 'volume=0.3' "$U/settings.cfg" && [ ! -e "$U.states-aside" ]; }
 key_found() { # the key among the findings, and nothing allowed
   "$PY" -c 'import json,sys; r=json.load(open(sys.argv[1])); sys.exit(0 if "level:Level/Key" in [f["id"] for f in r["findings"]] and r["allowed"] == [] else 1)' "$P/.anticrunch/work/audit/placeholders.json"
 }
@@ -85,6 +87,32 @@ if wanted no-allow-list; then # without the allow list, the key is a finding too
 fi
 if wanted allow-bad-line; then copy; echo "level:Level/Coin because" >> "$P/art/allowed-placeholders.txt"; audit allow-bad-line 2; fi
 if wanted assets-unreadable; then copy; echo "{ not json" > "$P/.anticrunch/assets.json"; audit assets-unreadable 2; fi
+
+if wanted colorrect-root; then # a scene whose root is a ColorRect, put in the world: a stand-in
+  copy
+  printf '[gd_scene format=3]\n\n[node name="Gem" type="ColorRect"]\noffset_right = 16.0\noffset_bottom = 16.0\ncolor = Color(0.2, 0.9, 0.6, 1)\n' > "$P/actors/gem.tscn"
+  "$PY" - "$P/level.tscn" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+text = text.replace("load_steps=8", "load_steps=9", 1)
+text = text.replace('[sub_resource type="PlaceholderTexture2D"', '[ext_resource type="PackedScene" path="res://actors/gem.tscn" id="10"]\n\n[sub_resource type="PlaceholderTexture2D"', 1)
+text += '\n[node name="Gem" parent="." instance=ExtResource("10")]\noffset_left = 500.0\noffset_top = 300.0\n'
+open(path, "w", newline="\n").write(text)
+PY
+  audit colorrect-root 10 gem_found
+fi
+
+if wanted audit-saves; then # the audit plays with a new player's saved files, never the player's own
+  copy
+  printf '\nfunc _enter_tree() -> void:\n\tvar saved := ConfigFile.new()\n\tsaved.set_value("audio", "volume", 0.1)\n\tsaved.save("user://settings.cfg")\n' >> "$P/actors/spawner.gd"
+  printf 'extends SceneTree\nfunc _initialize() -> void:\n\tprint("USERDIR " + OS.get_user_data_dir())\n\tquit()\n' > "$P/tools/userdir.gd"
+  "$GODOT" --headless --path "$P" --import >/dev/null 2>&1
+  U="$("$GODOT" --headless --path "$P" --script res://tools/userdir.gd 2>/dev/null | sed -n 's/^USERDIR //p' | tr -d '\r')"
+  rm -rf "$U.states-aside"; mkdir -p "$U"; printf '[audio]\n\nvolume=0.3\n' > "$U/settings.cfg"
+  audit audit-saves 10 player_saves_kept
+  rm -f "$U/settings.cfg"
+fi
 
 echo "$ran cases, $wrong wrong"
 [ "$wrong" -eq 0 ]

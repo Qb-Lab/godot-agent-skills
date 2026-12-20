@@ -64,6 +64,7 @@ var _shots := SHOTS
 var _log: PackedStringArray = []
 var _started_ok := false
 var _beauty: Beauty = null
+var _aside := false
 var _seconds := 6.0
 var _played := 0.0
 var _press: Array[StringName] = []
@@ -87,6 +88,12 @@ func _initialize() -> void:
 		return _ui(ProjectSettings.globalize_path(work))
 	if mode == "beauty":
 		_beauty = Beauty.new(self, ProjectSettings.globalize_path(work))
+		# The play-through plays with a new player's saved files, never the player's own.
+		var aside: Variant = States.put_aside()
+		if aside != null:
+			_beauty = null
+			return _fail(aside.why)
+		_aside = true
 		var why := _beauty.start()
 		if why != "":
 			return _fail(why)
@@ -152,6 +159,7 @@ func _process(delta: float) -> bool:
 			return false
 		if ended == "ok":
 			_done = true
+			_put_back()
 			quit(0)
 			return true
 		return _fail(ended)
@@ -234,9 +242,16 @@ func _shoot(number: int) -> void:
 
 func _fail(why: String) -> bool:
 	_done = true
+	_put_back()
 	printerr("CAPTURE FAILED: %s" % why)
 	quit(1)
 	return true
+
+
+func _put_back() -> void:
+	if _aside:
+		_aside = false
+		States.put_back()
 
 
 # ---- ui: the screens at two sizes, measured -----------------------------------------------------
@@ -252,6 +267,8 @@ func _ui(work: String) -> void:
 		var folder := work.path_join("ui-%s" % one[0])
 		States._remove_tree(folder)
 		var ran := States.spawn_run(folder, one[1], one[2])
+		if ran == "":
+			ran = States.drawn_at(folder, one[1], one[2])
 		if ran == "":
 			ran = States.write_measure(folder)
 		if ran == "" and (not DirAccess.dir_exists_absolute(folder.path_join("screens")) or DirAccess.get_files_at(folder.path_join("screens")).is_empty()):
@@ -282,8 +299,11 @@ class Beauty extends RefCounted:
 	## Frames a moved view is given to be drawn before its picture.
 	const SETTLE := 3
 
+	const WANTED := Vector2i(1920, 1080)
 	var tree: SceneTree
 	var work := ""
+	## What was drawn at another size than WANTED, if anything: the capture fails with it.
+	var drawn_at := ""
 	var playing: States.Playing
 	var taken := 0
 	var levels: Array[String] = []
@@ -313,6 +333,7 @@ class Beauty extends RefCounted:
 				if file.ends_with(".png") or file == "views.txt":
 					DirAccess.remove_absolute(dir.path_join(file))
 		playing = States.Playing.new(tree, work)
+		playing.watch.wanted = WANTED
 		return playing.start()
 
 	func frame(delta: float) -> String:
@@ -331,6 +352,10 @@ class Beauty extends RefCounted:
 		return ""
 
 	func _end() -> String:
+		if drawn_at == "" and playing.watch.drawn != Vector2i.ZERO:
+			drawn_at = "a screen was drawn at %d x %d, not %d x %d" % [playing.watch.drawn.x, playing.watch.drawn.y, WANTED.x, WANTED.y]
+		if drawn_at != "":
+			return drawn_at
 		var out := FileAccess.open(work.path_join("beauty/views.txt"), FileAccess.WRITE)
 		if out:
 			out.store_string("\n".join(log) + "\n")
@@ -429,6 +454,12 @@ class Beauty extends RefCounted:
 		_save_level(tree.root.get_texture().get_image())
 
 	func _save_level(hud: Image) -> void:
+		# Every picture at the size asked for: a game that changes its window is not photographed
+		# at another size and judged as this one.
+		for one in _kept + [["the HUD picture", hud]]:
+			var size: Vector2i = (one[1] as Image).get_size() if one[1] != null else Vector2i.ZERO
+			if size != WANTED:
+				drawn_at = "%s of %s was drawn at %d x %d, not %d x %d" % [one[0], _level, size.x, size.y, WANTED.x, WANTED.y]
 		for index in _kept.size():
 			var file := "%s-%d.png" % [_level, index + 1]
 			_kept[index][1].save_png(work.path_join("beauty").path_join(file))

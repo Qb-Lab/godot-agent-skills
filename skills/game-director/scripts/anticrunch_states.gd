@@ -89,7 +89,7 @@ const REAL_LIMIT_SECONDS := 240.0
 const BLIND_SECONDS := 30.0
 const STEP_SECONDS := 0.4
 
-const RAW_KEYS := "\\b(is_key_pressed|is_physical_key_pressed|is_key_label_pressed)\\s*\\(|\\b(physical_keycode|keycode|key_label)\\s*(==|!=)"
+const RAW_KEYS := "\\b(is_key_pressed|is_physical_key_pressed|is_key_label_pressed)\\s*\\(|\\b(physical_keycode|keycode|key_label)\\s*(?:==|!=)|\\bmatch\\s+[\\w.]*?\\b(physical_keycode|keycode|key_label)\\s*:"
 const CANVAS_TEXT := "\\b(draw_string|draw_string_outline|draw_multiline_string|draw_multiline_string_outline|draw_char|draw_char_outline)\\s*\\("
 
 
@@ -115,6 +115,10 @@ class Watch extends RefCounted:
 	## The key the play-through pressed last, by its name ("Escape"), for the key that opened the
 	## pause screen.
 	var last_key := ""
+	## The size every picture must have (none asked: Vector2i.ZERO), and the first other size a
+	## picture had: a game that changes its window after the first frame is not judged as this size.
+	var wanted := Vector2i.ZERO
+	var drawn := Vector2i.ZERO
 
 	func _init(on: SceneTree, into: String) -> void:
 		tree = on
@@ -215,6 +219,9 @@ class Watch extends RefCounted:
 		if image == null or image.is_empty():
 			printerr("STATES: no picture of %s: the window gave none (no display, or --headless)" % state)
 			return false
+		if wanted != Vector2i.ZERO and image.get_size() != wanted and drawn == Vector2i.ZERO:
+			drawn = image.get_size()
+			printerr("STATES: the picture of %s is %d x %d, not %d x %d" % [state, drawn.x, drawn.y, wanted.x, wanted.y])
 		DirAccess.make_dir_recursive_absolute(folder.path_join("screens"))
 		var file := folder.path_join("screens").path_join(state + ".png")
 		if image.save_png(file) != OK:
@@ -248,15 +255,12 @@ class Watch extends RefCounted:
 				up = up.get_parent()
 			color = color * tint * c.self_modulate
 			var px := float(c.get_theme_font_size("normal_font_size" if c is RichTextLabel else "font_size"))
-			var overrides: Array = []
-			for kind in [["font_color", c.has_theme_color_override("font_color")],
-					["default_color", c.has_theme_color_override("default_color")],
-					["font_size", c.has_theme_font_size_override("font_size")],
-					["normal_font_size", c.has_theme_font_size_override("normal_font_size")],
-					["font", c.has_theme_font_override("font")],
-					["normal_font", c.has_theme_font_override("normal_font")]]:
-				if kind[1]:
-					overrides.append(kind[0])
+			var overrides := hand_styled(c)
+			# A LabelSettings draws the text in its own size, colour and font, whatever the Theme says.
+			if c is Label and (c as Label).label_settings != null:
+				var settings := (c as Label).label_settings
+				px = float(settings.font_size)
+				color = settings.font_color * tint * c.self_modulate
 			texts.append({
 				"name": str(c.name), "text": text.substr(0, 200),
 				"color": [roundi(color.r * 255), roundi(color.g * 255), roundi(color.b * 255)],
@@ -266,6 +270,32 @@ class Watch extends RefCounted:
 				"overrides": overrides,
 			})
 		return {"held": true, "scale": scale, "theme": theme_of(node), "texts": texts, "of": str(node.name)}
+
+	## What of a text control is styled by hand, not by the Theme: every theme_override_* it has,
+	## and a LabelSettings.
+	static func hand_styled(c: Control) -> Array:
+		var found: Array = []
+		for property in c.get_property_list():
+			var name := str(property["name"])
+			if not name.begins_with("theme_override_"):
+				continue
+			var parts := name.trim_prefix("theme_override_").split("/")
+			if parts.size() != 2:
+				continue
+			var item := StringName(parts[1])
+			var set := false
+			match parts[0]:
+				"colors": set = c.has_theme_color_override(item)
+				"constants": set = c.has_theme_constant_override(item)
+				"font_sizes": set = c.has_theme_font_size_override(item)
+				"fonts": set = c.has_theme_font_override(item)
+				"icons": set = c.has_theme_icon_override(item)
+				"styles": set = c.has_theme_stylebox_override(item)
+			if set and not parts[1] in found:
+				found.append(parts[1])
+		if c is Label and (c as Label).label_settings != null:
+			found.append("label_settings")
+		return found
 
 	## The colour a control draws its text in now: a button's follows its state, as Godot draws it.
 	static func colour_name(c: Control) -> String:
@@ -554,17 +584,20 @@ var _done := false
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() >= 2 and args[0] == "run":
-		return _start_run(args[1])
+		var wanted := Vector2i(int(args[2]), int(args[3])) if args.size() >= 4 else Vector2i.ZERO
+		return _start_run(args[1], wanted)
 	if args.size() >= 2 and args[0] == "measure":
 		var folders := args.slice(1)
 		return _end(measure(folders))
+	if args.size() == 2 and args[0] == "judge":
+		return _end(judge_only(args[1]))
 	if args.size() > 0:
-		print("STATES: anticrunch_states.gd, or -- run <folder>, or -- measure <folder> [...]")
+		print("STATES: anticrunch_states.gd, or -- run <folder>, -- measure <folder> [...], or -- judge <project folder>")
 		return _end(FAILED)
 	_end(check())
 
 
-func _start_run(folder: String) -> void:
+func _start_run(folder: String, wanted: Vector2i) -> void:
 	if DisplayServer.get_name() == "headless":
 		printerr("STATES FAILED: a run was started with --headless, which draws nothing")
 		return _end(FAILED)
@@ -574,6 +607,7 @@ func _start_run(folder: String) -> void:
 		DirAccess.remove_absolute(folder.path_join("screens").path_join(file))
 	DirAccess.remove_absolute(folder.path_join("flow.json"))
 	_playing = Playing.new(self, folder)
+	_playing.watch.wanted = wanted
 	var why := _playing.start()
 	if why != "":
 		_playing.run.fail(why)
@@ -601,7 +635,10 @@ func _process(delta: float) -> bool:
 
 func _write_run() -> void:
 	var body := _playing.watch.to_json()
-	body["size"] = [_size.x, _size.y]
+	# A picture at another size than the run's: the run is said to be drawn at that size, which the
+	# judge and the ui capture refuse (exit 2, "drawn at").
+	var size := _playing.watch.drawn if _playing.watch.drawn != Vector2i.ZERO else _size
+	body["size"] = [size.x, size.y]
 	body["verdict"] = _playing.run.verdict
 	body["playthrough"] = not _playing.blind
 	var out := FileAccess.open(_out.path_join("flow.json"), FileAccess.WRITE)
@@ -626,6 +663,16 @@ class Unjudged extends RefCounted:
 
 	func _init(reason: String) -> void:
 		why = reason
+
+
+## Judges the two runs already in <project>/.anticrunch/work/final/states/ without playing anything:
+## the judge alone, for its tests (tests/states/judge.sh).
+func judge_only(project: String) -> int:
+	var wanted: Variant = required_states(project)
+	if wanted is Unjudged:
+		print("STATES: the states could not be judged: %s" % wanted.why)
+		return FAILED
+	return judge(project, wanted)
 
 
 func check() -> int:
@@ -655,7 +702,7 @@ func check() -> int:
 static func spawn_run(folder: String, width: int, height: int) -> String:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var args := ["--path", ProjectSettings.globalize_path("res://"), "--resolution", "%dx%d" % [width, height],
-			"--fixed-fps", "60", "--script", "res://tools/anticrunch_states.gd", "--", "run", folder]
+			"--fixed-fps", "60", "--script", "res://tools/anticrunch_states.gd", "--", "run", folder, str(width), str(height)]
 	var pid := OS.create_process(OS.get_executable_path(), args)
 	if pid <= 0:
 		return "Godot could not be started again for the run at %d x %d" % [width, height]
@@ -667,6 +714,17 @@ static func spawn_run(folder: String, width: int, height: int) -> String:
 		OS.delay_msec(200)
 	if not FileAccess.file_exists(folder.path_join("flow.json")):
 		return "the run at %d x %d wrote no flow.json: it could not start (see its output above)" % [width, height]
+	return ""
+
+
+## Why a run's pictures cannot be judged as width x height, or "": the size its flow.json says.
+static func drawn_at(folder: String, width: int, height: int) -> String:
+	var flow: Variant = read_run(folder)
+	if flow is Unjudged:
+		return flow.why
+	var size: Array = flow.get("size", [])
+	if size.size() != 2 or int(size[0]) != width or int(size[1]) != height:
+		return "the run at %d x %d was drawn at %s" % [width, height, size]
 	return ""
 
 
@@ -1012,7 +1070,10 @@ static func judge_keys(report: Report, flow: Dictionary, seen: Array, sources: D
 	for path in paths:
 		var found: PackedStringArray = []
 		for match in raw.search_all(sources[path]):
-			var word := match.get_string(1) if match.get_string(1) != "" else match.get_string(2)
+			var word := ""
+			for group in [1, 2, 3]:
+				if word == "":
+					word = match.get_string(group)
 			if not word in found:
 				found.append(word)
 		if found.size() > 0:

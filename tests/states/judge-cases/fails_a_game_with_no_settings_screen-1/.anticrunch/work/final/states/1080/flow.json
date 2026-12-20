@@ -1,0 +1,317 @@
+{
+ "flow": [
+  {
+   "frame": 0,
+   "hud": "",
+   "key": "",
+   "level": "Main",
+   "paused": false,
+   "state": "title",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "GameHud",
+   "key": "Enter",
+   "level": "Main",
+   "paused": false,
+   "state": "play",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "GameHud",
+   "key": "Escape",
+   "level": "Main",
+   "paused": true,
+   "state": "pause",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "GameHud",
+   "key": "Escape",
+   "level": "Main",
+   "paused": true,
+   "state": "pause",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "GameHud",
+   "key": "Escape",
+   "level": "Main",
+   "paused": false,
+   "state": "play",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "",
+   "key": "",
+   "level": "Main",
+   "paused": false,
+   "state": "fail",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "GameHud",
+   "key": "Enter",
+   "level": "Main",
+   "paused": false,
+   "state": "play",
+   "widget": ""
+  },
+  {
+   "frame": 0,
+   "hud": "",
+   "key": "",
+   "level": "Main",
+   "paused": false,
+   "state": "win",
+   "widget": ""
+  }
+ ],
+ "hud": "HUD",
+ "input": {
+  "pause": {
+   "actions": true,
+   "enhanced": true,
+   "mappings": [
+    {
+     "action": "Move",
+     "gamepad": false,
+     "key": "W"
+    },
+    {
+     "action": "Move",
+     "gamepad": true,
+     "key": "Gamepad_Left2D"
+    },
+    {
+     "action": "Back",
+     "gamepad": false,
+     "key": "Escape"
+    },
+    {
+     "action": "Back",
+     "gamepad": true,
+     "key": "Gamepad_Special_Right"
+    },
+    {
+     "action": "Confirm",
+     "gamepad": false,
+     "key": "Enter"
+    },
+    {
+     "action": "Confirm",
+     "gamepad": true,
+     "key": "Gamepad_FaceButton_Bottom"
+    }
+   ]
+  },
+  "play": {
+   "actions": true,
+   "enhanced": true,
+   "mappings": [
+    {
+     "action": "Move",
+     "gamepad": false,
+     "key": "W"
+    },
+    {
+     "action": "Move",
+     "gamepad": true,
+     "key": "Gamepad_Left2D"
+    },
+    {
+     "action": "Back",
+     "gamepad": false,
+     "key": "Escape"
+    },
+    {
+     "action": "Back",
+     "gamepad": true,
+     "key": "Gamepad_Special_Right"
+    },
+    {
+     "action": "Confirm",
+     "gamepad": false,
+     "key": "Enter"
+    },
+    {
+     "action": "Confirm",
+     "gamepad": true,
+     "key": "Gamepad_FaceButton_Bottom"
+    }
+   ]
+  }
+ },
+ "playthrough": true,
+ "screens": {
+  "fail": {
+   "of": "GameFailScreen",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GameFailScreen"
+  },
+  "pause": {
+   "of": "GamePauseScreen",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GamePauseScreen"
+  },
+  "play": {
+   "of": "GameHud",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GameHud"
+  },
+  "settings": {
+   "of": "GameSettingsScreen",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GameSettingsScreen"
+  },
+  "title": {
+   "of": "GameTitleScreen",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GameTitleScreen"
+  },
+  "win": {
+   "of": "GameWinScreen",
+   "scale": 1.0,
+   "texts": [
+    {
+     "box": [
+      10,
+      10,
+      80,
+      30
+     ],
+     "color": [
+      242,
+      232,
+      213,
+      255
+     ],
+     "name": "Heading",
+     "size": 24,
+     "text": "heading"
+    }
+   ],
+   "theme": "res://ui/theme.tres",
+   "values": [],
+   "widget": "GameWinScreen"
+  }
+ },
+ "settings": [],
+ "size": [
+  1920,
+  1080
+ ],
+ "verdict": "ok: won",
+ "version": 1
+}
